@@ -1,0 +1,10 @@
+.devenv*
+devenv.local.nix
+.direnv
+.godot/
+.mono/
+bin/
+obj/
+*.translation
+.DS_Store
+.env

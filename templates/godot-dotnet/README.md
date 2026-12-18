@@ -33,7 +33,7 @@ Common targets: `make import` (assets, needed on a fresh checkout), `make build`
 
 - Keep `Godot.NET.Sdk` in `Game.csproj` equal to the Godot version in the shell, and keep `Game.sln` next to the `.csproj` (exports need it).
 - macOS exports need `rendering/textures/vram_compression/import_etc2_astc=true` (set in `project.godot`) and ad-hoc signing (`codesign/codesign=1`); they are unsigned and not notarized.
-- Under WSL the shell forces software rendering, because the GPU pass-through can crash Godot. Godot may segfault on shutdown, so `scripts/godot-export.sh` judges success by the output file and `ERROR:` lines, not the exit code.
+- Under WSL the shell forces software rendering, because the GPU pass-through can crash Godot. Godot may segfault on shutdown, so `sh scripts/godot-export.sh` judges success by the output file and `ERROR:` lines, not the exit code.
 - On Apple Silicon the first `devenv shell` may compile Godot if it is not in the binary cache.
 
 ## Layout

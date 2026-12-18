@@ -2,6 +2,10 @@
 
 Starter projects with a reproducible toolchain, for the stacks I actually use: Python, TypeScript, Rust and Godot (C#).
 
+![nextjs canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/nextjs-canary.yml/badge.svg)
+
+The badge is a weekly check that the `nextjs` template still bootstraps against the latest `create-next-app` and runs. If it is red, a Next.js change needs a fix in `templates/nextjs`; it can also be run by hand from the Actions tab.
+
 ## Why this exists
 
 I kept rebuilding the same [devenv](https://devenv.sh) setup for every new project. Each template here is a working hello-world with the toolchain pinned through Nix, so it behaves the same on a Mac and on Linux, and with formatting, linting, tests, git hooks and CI wired up from the first commit. It also ships an `AGENTS.md` with the project's real commands, so an AI coding agent knows how to build and test it without guessing.
@@ -12,7 +16,7 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
 | `typescript` | Node 22, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |
-| `nextjs` | Next.js 16 + Postgres with Docker Compose (runs without Nix), TypeScript 7, Biome, tests, smoke test |
+| `nextjs` | Next.js + Postgres with Docker Compose (runs without Nix), Biome, tests, smoke test. Scaffolded by `make bootstrap` with the current `create-next-app`, so it never goes stale |
 | `rust` | Rust toolchain from nixpkgs, clippy, rustfmt, rust-analyzer |
 
 ## Use

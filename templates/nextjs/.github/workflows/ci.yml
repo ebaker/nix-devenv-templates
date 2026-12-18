@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker compose up --build -d --wait
-      - run: scripts/smoke.sh
+      - run: sh scripts/smoke.sh
       - if: failure()
         run: docker compose logs
       - if: always()

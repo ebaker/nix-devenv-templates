@@ -73,13 +73,13 @@ in
   scripts =
     lib.optionalAttrs hasGodot {
       godot.exec = ''
-        exec "$DEVENV_ROOT/scripts/godot.sh" "$@"
+        exec sh "$DEVENV_ROOT/scripts/godot.sh" "$@"
       '';
     }
     // lib.optionalAttrs (hasGodot && pkgs.stdenv.hostPlatform.isLinux) {
       # Runs Godot with a virtual display, for screenshots and tests that need real frames.
       godot-xvfb.exec = ''
-        exec env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 1280x720x24" "$DEVENV_ROOT/scripts/godot.sh" "$@"
+        exec env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 1280x720x24" sh "$DEVENV_ROOT/scripts/godot.sh" "$@"
       '';
     };
 }

@@ -1,0 +1,35 @@
+# Weekly check that the nextjs template still bootstraps against the latest create-next-app and runs.
+# It is a canary: a red run means a Next.js change needs a fix in templates/nextjs, before you need the template.
+name: nextjs-canary
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  canary:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - run: nix profile install nixpkgs#devenv
+      - name: Bootstrap and run the full workflow (format, lint, typecheck, test, build, database tests)
+        run: tests/run.sh nextjs
+      - name: Bootstrap a fresh project and run the Docker stack
+        run: |
+          mkdir "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
+          git init -q
+          nix flake init -t "$GITHUB_WORKSPACE#nextjs"
+          devenv shell -- make bootstrap
+          docker compose up --build -d --wait
+          sh scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs
+        working-directory: ${{ runner.temp }}/project
+      - if: always()
+        run: docker compose down -v
+        working-directory: ${{ runner.temp }}/project

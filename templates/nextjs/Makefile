@@ -5,10 +5,13 @@
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 
 .DEFAULT_GOAL := help
-.PHONY: help setup install dev db psql build start test test-db migrate lint fmt typecheck ci clean up down logs smoke
+.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint fmt typecheck ci clean up down logs smoke
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+bootstrap: ## Once: scaffold with create-next-app and add this template's layers
+	$(RUN) node scripts/bootstrap.mjs
 
 setup: ## Create .env with a random Postgres password, if it does not exist
 	$(RUN) pnpm run setup
@@ -68,4 +71,4 @@ logs: ## Follow the stack's logs
 	docker compose logs -f
 
 smoke: ## Check a running stack: the API stores and returns a note
-	scripts/smoke.sh
+	sh scripts/smoke.sh

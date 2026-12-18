@@ -8,8 +8,6 @@
     pnpm.install.enable = true;
   };
 
-  languages.typescript.enable = true;
-
   # Loads .env (DATABASE_URL, POSTGRES_PASSWORD) into the shell; `cp .env.example .env` to create it
   dotenv.enable = true;
 

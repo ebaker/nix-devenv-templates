@@ -28,6 +28,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 
 ## Environment
 
+- A fresh copy of this template is not a project yet: run `make bootstrap` once (it scaffolds with create-next-app). After that, ignore this note.
 - Without Nix: `docker compose up --build` runs the app on http://localhost:3000 with Postgres.
 - With Nix: the toolchain comes from [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`. Docker itself is not provided by Nix.
 - `make` lists the targets. They call `pnpm run` scripts from `package.json` or `docker compose`, which work without make.

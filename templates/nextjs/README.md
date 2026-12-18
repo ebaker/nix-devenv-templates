@@ -1,5 +1,7 @@
 # Next.js + Postgres
 
+> **First run `make bootstrap`** (once, in a git repo). This template does not contain Next.js itself: the script runs the current `create-next-app`, then adds the Postgres, migration, Docker and test layers on top. It needs network access. Afterwards everything is plain files you commit; delete this note and `scripts/bootstrap.mjs`.
+
 A Next.js (App Router, TypeScript) app with a Postgres database and a small notes API. It runs with plain Docker, so a reviewer needs no Nix, and it develops with [devenv](https://devenv.sh).
 
 ## Run it (Docker only)
@@ -8,7 +10,7 @@ A Next.js (App Router, TypeScript) app with a Postgres database and a small note
 docker compose up --build
 ```
 
-Open http://localhost:3000. The API is `GET` and `POST /api/notes`; `scripts/smoke.sh` checks it against a running stack. `docker compose down -v` stops everything and deletes the database.
+Open http://localhost:3000. The API is `GET` and `POST /api/notes`; `sh scripts/smoke.sh` checks it against a running stack. `docker compose down -v` stops everything and deletes the database.
 
 ## Develop it (devenv)
 
@@ -46,11 +48,11 @@ Install Node 22 and pnpm for development, and Docker for the database. `pnpm ins
 - `app/`: pages and route handlers (`app/api/notes/route.ts`)
 - `lib/db.ts`: the Postgres pool and queries; `lib/notes.ts`: input validation, with tests beside it
 - `migrations/`: SQL migrations; `tests/`: database integration tests
-- `compose.yaml`, `Dockerfile`, `scripts/smoke.sh`, `.env.example`
+- `compose.yaml`, `Dockerfile`, `sh scripts/smoke.sh`, `.env.example`
 
 ## How it was made
 
-Scaffolded with `create-next-app --ts --app --biome --empty --no-tailwind --use-pnpm`, then given the Postgres, migration, Docker, devenv and Make layers. `next.config.ts` has `cacheComponents` on (the Next.js 16 default), so database reads sit inside `<Suspense>` in `app/page.tsx`. To update, scaffold a fresh app with the same flags and re-apply those layers.
+`make bootstrap` (`scripts/bootstrap.mjs`) runs `create-next-app@latest --ts --app --biome --empty --no-tailwind --use-pnpm`, copies its output next to the files in this template (ours win), then patches `package.json` (scripts, a pinned pnpm), `next.config.ts` (`output: "standalone"`), `tsconfig.json` (`allowImportingTsExtensions`) and `AGENTS.md` (Next.js's own block goes first), and installs `pg`, `node-pg-migrate` and `@types/pg`. Set `CREATE_NEXT_APP_VERSION` to pin another create-next-app version. The script stops at the first problem and says what to check: a file it patches changed shape, or the finished project fails its own typecheck, lint or tests. It skips work already done, so after a fix you can simply re-run `make bootstrap`; it refuses once `node-pg-migrate` is in `package.json`. `next.config.ts` has `cacheComponents` on (the Next.js 16 default), so database reads sit inside `<Suspense>` in `app/page.tsx`.
 
 ## Make it yours
 

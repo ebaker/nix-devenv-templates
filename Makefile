@@ -6,7 +6,7 @@ TEMPLATES := base python typescript nextjs rust godot-dotnet
 T         ?= python
 
 .DEFAULT_GOAL := help
-.PHONY: help check lint fmt init-test test test-all
+.PHONY: help check lint fmt init-test test test-all test-plain
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,6 +32,9 @@ init-test: ## nix flake init each template and check the files (git add new file
 
 test: ## Run one template's real workflow: make test T=python
 	DEVENV="$(DEVENV)" tests/run.sh $(T)
+
+test-plain: ## Run a template's `make ci` without devenv, as a non-Nix user would: make test-plain T=rust
+	tests/plain.sh $(T)
 
 test-all: ## Run every template's workflow
 	@for t in $(TEMPLATES); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done

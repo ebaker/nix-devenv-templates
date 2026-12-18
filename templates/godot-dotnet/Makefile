@@ -23,16 +23,16 @@ fmt: ## Format C# (dotnet format)
 	$(RUN) dotnet format $(SLN)
 
 import: ## Import assets into .godot/ (fresh checkout)
-	$(RUN) scripts/godot-import.sh
+	$(RUN) sh scripts/godot-import.sh
 
 export: ## Export a preset (PRESET="Windows Desktop" OUT=build/game.exe)
-	$(RUN) scripts/godot-export.sh "$(PRESET)" "$(OUT)"
+	$(RUN) sh scripts/godot-export.sh "$(PRESET)" "$(OUT)"
 
 editor: ## Open the Godot editor
 	$(RUN) sh -c 'exec "$${GODOT_BIN:-godot}" --editor --path .'
 
 ci: ## What CI runs: format check, build, asset import
-	$(RUN) sh -c 'dotnet format $(SLN) --verify-no-changes && dotnet build -warnaserror && scripts/godot-import.sh'
+	$(RUN) sh -c 'dotnet format $(SLN) --verify-no-changes && dotnet build -warnaserror && sh scripts/godot-import.sh'
 
 clean: ## Remove build output
 	rm -rf build bin obj

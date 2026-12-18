@@ -48,11 +48,12 @@
         nextjs = {
           path = ./templates/nextjs;
           welcomeText = ''
-            Next.js + Postgres. It runs with plain Docker: `docker compose up --build`.
+            Next.js + Postgres, bootstrapped with the current create-next-app. It runs with plain Docker once bootstrapped.
 
-            - `direnv allow` (or `devenv shell`) for development, then `make` lists the targets
-            - `make up` starts Postgres and the app in Docker; `make dev` runs the dev server
-            - commit `devenv.lock` once it appears, so versions stay pinned
+            - `git init`, then `direnv allow` (or `devenv shell`)
+            - `make bootstrap` once: scaffolds with create-next-app and adds the Postgres, migration and Docker layers
+            - `make dev` for development, or `make up` / `docker compose up --build` for the whole stack
+            - commit everything, including `devenv.lock` and `pnpm-lock.yaml`
           '';
           description = "Next.js (App Router) + Postgres with Docker Compose, Biome, TypeScript";
         };

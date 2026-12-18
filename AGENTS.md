@@ -19,6 +19,8 @@ Instructions for AI coding agents working on this repo (the templates themselves
 
 - Every template (including `base`) has: `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore`, `.gitattributes`, `.editorconfig`, `Makefile`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `.github/workflows/ci.yml`, and a hello-world with a test.
 - The Makefile only calls the ecosystem's own commands (`package.json` scripts, cargo aliases, the tools directly). Do not define logic in both.
+- The `nextjs` template does not commit Next.js code: `make bootstrap` scaffolds it with the current `create-next-app` and patches our layers on (`tests/run.sh` runs it). Keep the patches in `templates/nextjs/scripts/bootstrap.mjs` failing loudly when a generated file changes shape.
+- `.github/workflows/nextjs-canary.yml` runs weekly (and by hand) against the latest `create-next-app`. A red run means a Next.js change broke `scripts/bootstrap.mjs` or the code in `templates/nextjs`: fix it there. GitHub disables scheduled workflows after 60 days without repository activity.
 - Templates ship without lockfiles. Do not commit `devenv.lock`, `.devenv`, `node_modules` or generated output.
 - Adding a template: register it in `flake.nix` (with `welcomeText`), the README table, `TEMPLATES` in the root `Makefile`, `tests/run.sh` and `tests/flake-init.sh`.
 - Templates must ship already formatted: `tests/run.sh` fails if formatting changes any file.

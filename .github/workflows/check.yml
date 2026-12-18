@@ -54,9 +54,26 @@ jobs:
         working-directory: templates/nextjs
     steps:
       - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - run: nix profile install nixpkgs#devenv
+      - run: git init && devenv shell -- make bootstrap
       - run: docker compose up --build -d --wait
-      - run: scripts/smoke.sh
+      - run: sh scripts/smoke.sh
       - if: failure()
         run: docker compose logs
       - if: always()
         run: docker compose down -v
+
+  plain:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        template: [python, typescript, nextjs, rust]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Without devenv, as a non-Nix user would run it
+        run: tests/plain.sh ${{ matrix.template }}

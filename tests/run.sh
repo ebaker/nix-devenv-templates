@@ -9,11 +9,20 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
-cp -R "$root/templates/$t/." "$tmp"
+# Initialise like a user does: nix flake init drops executable bits, so scripts must not rely on them.
+# (It only sees git-tracked files: git add new files first.)
 cd "$tmp"
 git init -q .
+nix flake init -t "$root#$t" >/dev/null
 git add -A
-git -c user.name=test -c user.email=test@example.com commit -q -m baseline
+git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline
+
+if [[ "$t" == nextjs ]]; then
+  echo "== make bootstrap (scaffolds with the current create-next-app; needs network)"
+  "${devenv[@]}" shell -- make bootstrap
+  git add -A
+  git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m bootstrapped
+fi
 
 case "$t" in
   base) steps="fmt ci" ;;

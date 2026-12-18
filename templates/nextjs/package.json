@@ -1,0 +1,35 @@
+{
+  "name": "my-project",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.9.0",
+  "scripts": {
+    "build": "next build",
+    "db:up": "docker compose up -d --wait db",
+    "dev": "next dev",
+    "dev:full": "pnpm run setup && pnpm run db:up && pnpm run migrate && pnpm run dev",
+    "fmt": "biome check --write",
+    "lint": "biome check",
+    "migrate": "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir migrations",
+    "setup": "node scripts/setup-env.mjs",
+    "start": "next start",
+    "test": "node --test lib/*.test.ts",
+    "test:db": "node --env-file-if-exists=.env --test tests/*.test.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.2",
+    "@types/node": "^22.0.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "node-pg-migrate": "^9.0.1",
+    "typescript": "^5"
+  }
+}

@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [python, typescript, rust, godot-dotnet]
+        template: [base, python, typescript, nextjs, rust, godot-dotnet]
         exclude:
           # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
           - os: macos-latest
@@ -45,3 +45,18 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
       - name: Format, lint, build and test the template
         run: make test T=${{ matrix.template }}
+
+  nextjs-docker:
+    needs: lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: templates/nextjs
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build -d --wait
+      - run: scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

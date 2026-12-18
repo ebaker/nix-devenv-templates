@@ -26,6 +26,7 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#nextjs`
             - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
             - `nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet`
 
@@ -43,6 +44,17 @@
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
           description = "Bare devenv project: git hooks, CI, editorconfig, no language";
+        };
+        nextjs = {
+          path = ./templates/nextjs;
+          welcomeText = ''
+            Next.js + Postgres. It runs with plain Docker: `docker compose up --build`.
+
+            - `direnv allow` (or `devenv shell`) for development, then `make` lists the targets
+            - `make up` starts Postgres and the app in Docker; `make dev` runs the dev server
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Next.js (App Router) + Postgres with Docker Compose, Biome, TypeScript";
         };
         python = {
           path = ./templates/python;

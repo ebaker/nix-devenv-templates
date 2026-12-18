@@ -27,16 +27,18 @@ extra() { # name -> template-specific files (a case, not an associative array: m
     base) echo "" ;;
     python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
     typescript) echo "package.json tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
+    nextjs) echo "package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json biome.json next.config.ts app/layout.tsx app/page.tsx app/api/notes/route.ts lib/db.ts lib/notes.ts lib/notes.test.ts lib/notes-handlers.ts lib/notes-handlers.test.ts tests/db.test.ts migrations/1797638400000_create-notes.sql scripts/setup-env.mjs .env.example Dockerfile compose.yaml scripts/smoke.sh" ;;
     rust) echo "Cargo.toml src/main.rs .cargo/config.toml" ;;
     godot-dotnet) echo "project.godot Game.csproj Game.sln Main.cs Main.tscn export_presets.cfg" ;;
   esac
 }
 
-for t in base python typescript rust godot-dotnet; do
+for t in base python typescript nextjs rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
   # shellcheck disable=SC2086
   expect "$d" "${common[@]}" $(extra "$t")
+  [[ -s "$d/.github/workflows/ci.yml" ]] || { echo "  ci.yml is empty" >&2; fail=1; }
   rm -rf "$d"
 done
 

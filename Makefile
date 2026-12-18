@@ -2,7 +2,7 @@
 # Needs devenv (https://devenv.sh); without it, set DEVENV="nix run nixpkgs#devenv --".
 
 DEVENV    ?= devenv
-TEMPLATES := base python typescript rust godot-dotnet
+TEMPLATES := base python typescript nextjs rust godot-dotnet
 T         ?= python
 
 .DEFAULT_GOAL := help

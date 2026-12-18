@@ -12,6 +12,7 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
 | `typescript` | Node 22, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |
+| `nextjs` | Next.js 16 + Postgres with Docker Compose (runs without Nix), TypeScript 7, Biome, tests, smoke test |
 | `rust` | Rust toolchain from nixpkgs, clippy, rustfmt, rust-analyzer |
 
 ## Use

@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+.devenv*
+.direnv
+.env*
+!.env.example
+*.md

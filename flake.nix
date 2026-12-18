@@ -18,6 +18,20 @@
       formatter = forAll (pkgs: pkgs.nixfmt-tree);
 
       templates = {
+        default = {
+          path = ./templates/default;
+          welcomeText = ''
+            Pick a template by name:
+
+            - `nix flake init -t github:ebaker/nix-devenv-templates#python`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet`
+
+            You can delete the empty `.gitkeep` that this wrote.
+          '';
+          description = "Lists the available templates; pick one by name (#python, #typescript, ...)";
+        };
         python = {
           path = ./templates/python;
           welcomeText = ''

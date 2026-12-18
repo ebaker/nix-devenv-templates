@@ -21,7 +21,7 @@ init() { # name -> prints the new temp dir
   echo "$d"
 }
 
-common=(.envrc .gitignore .editorconfig devenv.nix devenv.yaml Makefile AGENTS.md CLAUDE.md)
+common=(.envrc .gitignore .gitattributes .editorconfig devenv.nix devenv.yaml Makefile README.md AGENTS.md CLAUDE.md .github/workflows/ci.yml)
 extra() { # name -> template-specific files (a case, not an associative array: macOS bash is 3.2)
   case "$1" in
     python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;

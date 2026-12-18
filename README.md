@@ -1,6 +1,10 @@
 # nix-devenv-templates
 
-[devenv](https://devenv.sh) project templates, usable with `nix flake init`.
+Starter projects with a reproducible toolchain, for the stacks I actually use: Python, TypeScript, Rust and Godot (C#).
+
+## Why this exists
+
+I kept rebuilding the same [devenv](https://devenv.sh) setup for every new project. Each template here is a working hello-world with the toolchain pinned through Nix, so it behaves the same on a Mac and on Linux, and with formatting, linting, tests, git hooks and CI wired up from the first commit. It also ships an `AGENTS.md` with the project's real commands, so an AI coding agent knows how to build and test it without guessing.
 
 | Template | Contents |
 |---|---|
@@ -11,6 +15,8 @@
 
 ## Use
 
+`nix flake init -t github:ebaker/nix-devenv-templates` on its own prints the list of templates.
+
 ```sh
 nix flake init -t github:ebaker/nix-devenv-templates#python
 direnv allow   # or: devenv shell
@@ -18,6 +24,20 @@ direnv allow   # or: devenv shell
 
 Requires [Nix](https://nixos.org) (flakes enabled), [devenv](https://devenv.sh/getting-started/) and optionally direnv. Works on Linux and macOS; on Windows use WSL2. After the first `devenv shell`, commit the generated `devenv.lock` in your project so toolchain versions stay pinned.
 Local path works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
+
+## Start a new project
+
+Copy this into a prompt (or follow it by hand). It works for a person or an AI agent.
+
+```text
+Start a new project from github:ebaker/nix-devenv-templates.
+1. In a new, empty directory, run `git init`, then
+   nix flake init -t github:ebaker/nix-devenv-templates#<python|typescript|rust|godot-dotnet>
+2. Run `direnv allow` (or `devenv shell`). This creates devenv.lock; commit it.
+3. Replace the hello-world code, and edit AGENTS.md: describe the project and its conventions.
+4. `make ci` must pass before every commit. Git hooks format and lint on commit.
+5. Install nothing outside devenv.nix; change toolchain versions there.
+```
 
 ## Make targets
 

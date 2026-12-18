@@ -11,13 +11,19 @@ make           # lists the targets
 
 First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
 
+## Without Nix
+
+Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+
+Install Node 22.18 or newer and pnpm. `pnpm install`, then `make` targets or `pnpm run lint|typecheck|test|build` as usual: Biome and TypeScript are npm dev dependencies.
+
 ## Included
 
 | | |
 |---|---|
-| Node 22 + pnpm | dependencies in `package.json`; installed when you enter the shell |
+| Node 22 + pnpm | dependencies in `package.json`; installed when you enter the shell. TypeScript and Biome are npm dev dependencies, so `pnpm run lint` and `pnpm run typecheck` work without Nix too (Node 22.18 or newer) |
 | TypeScript 7 | strict, ESM (`NodeNext`); `make typecheck`, `make build` (to `dist/`) |
-| Biome | lint, format, sorted imports and object keys (`biome.json`); `make lint`, `make fmt` |
+| Biome | lint, format and sorted imports (`biome.json`); `make lint`, `make fmt` |
 | `node --test` | runs the `.test.ts` files directly, no build step (`make test`) |
 
 `make ci` runs install, lint, typecheck, test and build.

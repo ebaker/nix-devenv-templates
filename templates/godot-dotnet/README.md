@@ -11,6 +11,12 @@ make           # lists the targets
 
 First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
 
+## Without Nix
+
+Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+
+Install the .NET 10 SDK and Godot 4.7 Mono (set `GODOT_BIN` if it is not `godot` on your `PATH`) plus the matching export templates from the Godot editor. `make import`, `make build`, `make lint` and `make export` then work; they call `scripts/*.sh`, which need nothing from Nix.
+
 ## Included
 
 | | |
@@ -27,13 +33,14 @@ Common targets: `make import` (assets, needed on a fresh checkout), `make build`
 
 - Keep `Godot.NET.Sdk` in `Game.csproj` equal to the Godot version in the shell, and keep `Game.sln` next to the `.csproj` (exports need it).
 - macOS exports need `rendering/textures/vram_compression/import_etc2_astc=true` (set in `project.godot`) and ad-hoc signing (`codesign/codesign=1`); they are unsigned and not notarized.
-- Under WSL the shell forces software rendering, because the GPU pass-through can crash Godot. Godot may segfault on shutdown, so `godot-export` judges success by the output file and `ERROR:` lines, not the exit code.
+- Under WSL the shell forces software rendering, because the GPU pass-through can crash Godot. Godot may segfault on shutdown, so `scripts/godot-export.sh` judges success by the output file and `ERROR:` lines, not the exit code.
 - On Apple Silicon the first `devenv shell` may compile Godot if it is not in the binary cache.
 
 ## Layout
 
 - `project.godot`, `Main.tscn`, `Main.cs`, `Game.csproj`, `Game.sln`, `export_presets.cfg`: the placeholder project
-- `devenv.nix`: toolchain, export-template link and scripts (`godot`, `godot-import`, `godot-export`)
+- `scripts/`: `godot.sh`, `godot-import.sh`, `godot-export.sh`, used by `make` and runnable on their own
+- `devenv.nix`: toolchain, export-template link, and `godot` / `godot-xvfb` shell commands
 
 ## Make it yours
 

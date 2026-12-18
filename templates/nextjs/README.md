@@ -21,6 +21,12 @@ make up        # or: the whole stack in Docker, like "Run it" above
 
 First run creates `devenv.lock`; commit it so everyone gets the same versions. Docker itself is not provided by Nix: install Docker Desktop on a Mac, or enable `virtualisation.docker` on NixOS.
 
+## Without Nix
+
+Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+
+Install Node 22 and pnpm for development, and Docker for the database. `pnpm install`, then `make dev`, `make ci` and the rest work with the tools on your `PATH`; Biome and TypeScript are npm dev dependencies. The "Run it" path above needs only Docker.
+
 ## Included
 
 | | |

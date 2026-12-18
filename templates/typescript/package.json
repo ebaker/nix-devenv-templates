@@ -11,6 +11,11 @@
     "fmt": "biome check --write"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0"
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "^22.0.0",
+    "typescript": "~7.0.2"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

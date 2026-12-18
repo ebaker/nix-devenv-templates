@@ -11,6 +11,12 @@ make           # lists the targets
 
 First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
 
+## Without Nix
+
+Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+
+Install Rust with `rustup` (stable, with the `clippy` and `rustfmt` components). `make` then runs plain `cargo` commands; `cargo lint` is an alias in `.cargo/config.toml`.
+
 ## Included
 
 | | |

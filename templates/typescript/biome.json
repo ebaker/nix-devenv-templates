@@ -2,9 +2,16 @@
   "$schema": "https://biomejs.dev/schemas/latest/schema.json",
   "assist": {
     "actions": {
-      "source": { "organizeImports": "on", "useSortedKeys": "on" }
+      "source": {
+        "organizeImports": "on"
+      }
     }
   },
-  "files": { "includes": ["src/**"] },
-  "formatter": { "indentStyle": "space", "indentWidth": 2 }
+  "files": {
+    "includes": ["src/**"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  }
 }

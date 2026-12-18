@@ -18,7 +18,7 @@ Node 22, pnpm and TypeScript 7 (ESM, `NodeNext`).
 - Install: `make install` (`pnpm install`)
 - Test: `make test` (`node --test`, TypeScript runs directly)
 - Lint: `make lint` (Biome: lint + format check)
-- Format: `make fmt` (Biome: fix, sort imports and object keys)
+- Format: `make fmt` (Biome: fix, sort imports, format)
 - Typecheck: `make typecheck`; build: `make build` (to `dist/`)
 - CI: `make ci` (lint, typecheck, test, build); clean: `make clean`
 

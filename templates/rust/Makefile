@@ -1,7 +1,8 @@
 # Thin, discoverable front for the dev shell. Run `make` (or `make help`) to list the targets.
-# Works with or without direnv: outside the devenv shell, each command is run through `devenv shell --`.
+# Works with or without direnv: outside the devenv shell, each command is run through `devenv shell --` when devenv is installed.
 
-RUN := $(if $(DEVENV_ROOT),,devenv shell --)
+# Inside a devenv shell (or without devenv installed), commands run directly, using the tools on your PATH.
+RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 ARGS ?=
 
 .DEFAULT_GOAL := help

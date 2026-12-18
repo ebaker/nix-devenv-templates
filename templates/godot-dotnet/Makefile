@@ -1,7 +1,8 @@
 # Thin, discoverable front for the dev shell. Run `make` (or `make help`) to list the targets.
-# Works with or without direnv: outside the devenv shell, each command is run through `devenv shell --`.
+# Works with or without direnv: outside the devenv shell, each command is run through `devenv shell --` when devenv is installed.
 
-RUN := $(if $(DEVENV_ROOT),,devenv shell --)
+# Inside a devenv shell (or without devenv installed), commands run directly, using the tools on your PATH.
+RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 SLN    ?= Game.sln
 PRESET ?= Windows Desktop
 OUT    ?= build/game.exe
@@ -22,16 +23,16 @@ fmt: ## Format C# (dotnet format)
 	$(RUN) dotnet format $(SLN)
 
 import: ## Import assets into .godot/ (fresh checkout)
-	$(RUN) godot-import
+	$(RUN) scripts/godot-import.sh
 
 export: ## Export a preset (PRESET="Windows Desktop" OUT=build/game.exe)
-	$(RUN) godot-export "$(PRESET)" "$(OUT)"
+	$(RUN) scripts/godot-export.sh "$(PRESET)" "$(OUT)"
 
 editor: ## Open the Godot editor
-	$(RUN) godot --editor --path .
+	$(RUN) sh -c 'exec "$${GODOT_BIN:-godot}" --editor --path .'
 
 ci: ## What CI runs: format check, build, asset import
-	$(RUN) sh -c 'dotnet format $(SLN) --verify-no-changes && dotnet build -warnaserror && godot-import'
+	$(RUN) sh -c 'dotnet format $(SLN) --verify-no-changes && dotnet build -warnaserror && scripts/godot-import.sh'
 
 clean: ## Remove build output
 	rm -rf build bin obj

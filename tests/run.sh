@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs a template's real workflow in a temp copy, inside its dev shell: format, lint, build, test (and, for Godot, three exports).
 # Also fails if formatting changed any file, so templates must ship already formatted.
-# Usage: tests/run.sh <python|typescript|rust|godot-dotnet>     (DEVENV overrides the devenv command)
+# Usage: tests/run.sh <base|python|typescript|rust|godot-dotnet>     (DEVENV overrides the devenv command)
 set -euo pipefail
 t="${1:?usage: tests/run.sh <template>}"
 read -ra devenv <<<"${DEVENV:-devenv}"
@@ -16,6 +16,7 @@ git add -A
 git -c user.name=test -c user.email=test@example.com commit -q -m baseline
 
 case "$t" in
+  base) steps="fmt ci" ;;
   python) steps="fmt ci" ;;
   typescript) steps="install fmt ci" ;;
   rust) steps="fmt ci" ;;

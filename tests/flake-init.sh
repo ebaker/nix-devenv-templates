@@ -24,6 +24,7 @@ init() { # name -> prints the new temp dir
 common=(.envrc .gitignore .gitattributes .editorconfig devenv.nix devenv.yaml Makefile README.md AGENTS.md CLAUDE.md .github/workflows/ci.yml)
 extra() { # name -> template-specific files (a case, not an associative array: macOS bash is 3.2)
   case "$1" in
+    base) echo "" ;;
     python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
     typescript) echo "package.json tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
     rust) echo "Cargo.toml src/main.rs .cargo/config.toml" ;;
@@ -31,7 +32,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
   esac
 }
 
-for t in python typescript rust godot-dotnet; do
+for t in base python typescript rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
   # shellcheck disable=SC2086

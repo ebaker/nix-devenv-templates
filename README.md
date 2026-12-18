@@ -8,6 +8,7 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 
 | Template | Contents |
 |---|---|
+| `base` | No language: git hooks, CI, `.editorconfig`, `AGENTS.md`; add your own language |
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
 | `typescript` | Node 22, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |

@@ -1,0 +1,20 @@
+{ pkgs, ... }:
+
+{
+  packages = [
+    pkgs.gnumake
+    pkgs.pre-commit
+  ];
+
+  # Add your language here, for example:
+  #   languages.python.enable = true;
+  # See https://devenv.sh/languages/ for the list.
+
+  # Runs on commit once the shell has been entered in a git repo
+  git-hooks.hooks = {
+    nixfmt.enable = true;
+    end-of-file-fixer.enable = true;
+    trim-trailing-whitespace.enable = true;
+    check-merge-conflicts.enable = true;
+  };
+}

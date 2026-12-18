@@ -23,6 +23,7 @@
           welcomeText = ''
             Pick a template by name:
 
+            - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
@@ -31,6 +32,17 @@
             You can delete the empty `.gitkeep` that this wrote.
           '';
           description = "Lists the available templates; pick one by name (#python, #typescript, ...)";
+        };
+        base = {
+          path = ./templates/base;
+          welcomeText = ''
+            A bare devenv project with git hooks and CI, and no language yet.
+
+            - `direnv allow` (or `devenv shell`)
+            - enable your language in `devenv.nix`, then add `build`, `test` and `lint` targets to the `Makefile`
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Bare devenv project: git hooks, CI, editorconfig, no language";
         };
         python = {
           path = ./templates/python;

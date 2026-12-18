@@ -4,40 +4,33 @@
 
 | Template | Contents |
 |---|---|
-| `python` | Python 3.12, venv, pip + uv, ruff, pytest |
-| `godot-dotnet` | .NET 10 SDK, Godot 4.7 Mono, export templates, headless import/export scripts (Linux, Apple Silicon) |
-| `typescript` | Node 22, pnpm, TypeScript |
-| `agents` | Add-on for any project: `AGENTS.md`, Claude Code / opencode / Codex config, `.env.example` |
-| `rust` | Rust stable, clippy, rustfmt, rust-analyzer |
+| `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
+| `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
+| `typescript` | Node 22, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |
+| `rust` | Rust toolchain from nixpkgs, clippy, rustfmt, rust-analyzer |
 
 ## Use
 
 ```sh
-nix flake init -t github:<you>/nix-devenv-templates#python
+nix flake init -t github:ebaker/nix-devenv-templates#python
 direnv allow   # or: devenv shell
 ```
 
-Requires [Nix](https://nixos.org), [devenv](https://devenv.sh/getting-started/) and optionally direnv.
+Requires [Nix](https://nixos.org) (flakes enabled), [devenv](https://devenv.sh/getting-started/) and optionally direnv. Works on Linux and macOS; on Windows use WSL2. After the first `devenv shell`, commit the generated `devenv.lock` in your project so toolchain versions stay pinned.
 Local path works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
 
-## AI agent layer
+## Make targets
 
-`agents` is an add-on, not a standalone project. Run it in a project that already has a devenv template:
+The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
 
-```sh
-nix flake init -t github:ebaker/nix-devenv-templates#agents
-```
+## AI agents
 
-- `AGENTS.md` holds the project instructions once. `CLAUDE.md` is just `@AGENTS.md`; opencode and Codex read `AGENTS.md` directly.
-- `.claude/settings.json` denies reading `.env`. `opencode.json` limits opencode to OpenAI, OpenRouter and Anthropic.
-- `.env.example` lists the API key names. Copy it to `.env` (gitignored); devenv loads it, so keys never enter the repo.
-- `devenv.agents.nix` adds `opencode` and `codex` to the shell, and loads `.env`. Add `imports = [ ./devenv.agents.nix ];` to your `devenv.nix`.
-- OpenRouter routes to third-party providers: set its data policy (deny training, no retention) in your account before sending private code.
+Each language template ships an `AGENTS.md` with that template's commands, and a `CLAUDE.md` that just points to it (`@AGENTS.md`); opencode and Codex read `AGENTS.md` directly. Personal, cross-project settings (providers, API keys, global instructions) belong in your home directory, not in a project.
 
 ## Godot notes
 
-- Commands: `godot`, `godot-import`, `godot-export "<preset>" <out>`, and on Linux `godot-xvfb`. Windows, Linux and macOS exports all work from either OS, using the export templates from nixpkgs.
-- The project needs `export_presets.cfg` (create presets once, in the editor or by hand), a `.sln` next to the `.csproj` for exports, and `<TargetFramework>net10.0</TargetFramework>`.
+- Commands: `godot`, `godot-import`, `godot-export "<preset>" <out>`, and on Linux `godot-xvfb`. Exports use the export templates from nixpkgs. Windows, Linux and macOS exports are tested from macOS and in CI on Linux. `godot-xvfb` is untested.
+- The starter is a minimal project (`Game.csproj`, `Game.sln`, `export_presets.cfg`). Exports need the `.sln` next to the `.csproj`, `net10.0`, and `Godot.NET.Sdk` equal to the Godot version in the shell.
 - nixpkgs' Godot wrapper puts a .NET 8 SDK first on `PATH`, so the template runs the unwrapped editor (`$GODOT_BIN`) with the .NET 10 SDK.
 - macOS exports need `rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` (arm64/universal), and ad-hoc signing (`codesign/codesign=1`) so the app runs on Apple Silicon.
 - Under WSL it forces software rendering, because the GPU pass-through can crash Godot.
@@ -45,4 +38,4 @@ nix flake init -t github:ebaker/nix-devenv-templates#agents
 
 ## Add a template
 
-Create `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore`, then register it in `flake.nix`.
+Create `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore` and a `Makefile`, register it in `flake.nix` (with a `welcomeText`), add it to the table above, list it in `TEMPLATES` and `tests/run.sh`, and in `tests/flake-init.sh`. `make lint check test init-test` must pass.

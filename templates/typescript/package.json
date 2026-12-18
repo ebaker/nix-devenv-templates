@@ -4,6 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "test": "node --test src/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "lint": "biome check",
+    "fmt": "biome check --write"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
   }
 }

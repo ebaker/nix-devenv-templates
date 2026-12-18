@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Checks that `nix flake init -t <repo>#<name>` writes the expected files.
+# `nix flake init` only sees git-tracked files, so `git add` new files before running this locally.
+# Usage: tests/flake-init.sh
+set -euo pipefail
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+fail=0
+
+expect() { # dir file...
+  local dir="$1"
+  shift
+  for f in "$@"; do
+    [[ -e "$dir/$f" ]] || { echo "  missing $f" >&2; fail=1; }
+  done
+}
+
+init() { # name -> prints the new temp dir
+  local d
+  d="$(mktemp -d)"
+  (cd "$d" && nix flake init -t "$root#$1" >/dev/null 2>&1) || { echo "  init $1 failed" >&2; fail=1; }
+  echo "$d"
+}
+
+common=(.envrc .gitignore .editorconfig devenv.nix devenv.yaml Makefile AGENTS.md CLAUDE.md)
+extra() { # name -> template-specific files (a case, not an associative array: macOS bash is 3.2)
+  case "$1" in
+    python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
+    typescript) echo "package.json tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
+    rust) echo "Cargo.toml src/main.rs .cargo/config.toml" ;;
+    godot-dotnet) echo "project.godot Game.csproj Game.sln Main.cs Main.tscn export_presets.cfg" ;;
+  esac
+}
+
+for t in python typescript rust godot-dotnet; do
+  echo "== init $t"
+  d="$(init "$t")"
+  # shellcheck disable=SC2086
+  expect "$d" "${common[@]}" $(extra "$t")
+  rm -rf "$d"
+done
+
+[[ $fail -eq 0 ]] && echo "PASS flake-init" || { echo "FAIL flake-init" >&2; exit 1; }

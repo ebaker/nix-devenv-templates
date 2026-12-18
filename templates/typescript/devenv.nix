@@ -10,7 +10,16 @@
 
   languages.typescript.enable = true;
 
-  scripts.typecheck.exec = "tsc --noEmit";
+  packages = [
+    pkgs.gnumake
+    pkgs.biome
+  ];
+
+  # Runs on commit once the shell has been entered in a git repo
+  git-hooks.hooks = {
+    biome.enable = true;
+    nixfmt.enable = true;
+  };
 
   enterShell = ''
     node --version

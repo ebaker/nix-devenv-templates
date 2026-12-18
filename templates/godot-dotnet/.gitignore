@@ -1,10 +1,35 @@
-.devenv*
-devenv.local.nix
-.direnv
+# godot-dotnet
 .godot/
 .mono/
 bin/
 obj/
+build/
 *.translation
+*.user
+.vs/
+TestResults/
+
+# OS
 .DS_Store
+._*
+.Trash-*
+.directory
+
+# Editors: Emacs, Vim, VS Code, JetBrains
+*~
+.#*
+\#*\#
+*.swp
+.vscode/
+.idea/
+*.iml
+
+# Nix, devenv, direnv and local secrets
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv/
+.pre-commit-config.yaml
+result
 .env
+!.env.example

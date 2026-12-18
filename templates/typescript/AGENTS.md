@@ -1,0 +1,36 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.md` just points here, so keep one copy.
+
+## What this project is
+
+<!-- One or two sentences: what it does and who it is for. -->
+
+Node 22, pnpm and TypeScript 7 (ESM, `NodeNext`).
+
+## Environment
+
+- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- `make` lists the targets. They call the ecosystem's own commands, so the underlying commands work without make.
+
+## Commands
+
+- Install: `make install` (`pnpm install`)
+- Test: `make test` (`node --test`, TypeScript runs directly)
+- Lint: `make lint` (Biome: lint + format check)
+- Format: `make fmt` (Biome: fix, sort imports and object keys)
+- Typecheck: `make typecheck`; build: `make build` (to `dist/`)
+- CI: `make ci` (lint, typecheck, test, build); clean: `make clean`
+
+## Conventions
+
+- Import local files with the `.ts` extension; the build rewrites them.
+- Scripts live in `package.json`; `biome.json` configures format and lint. Type-check passes before commit.
+- Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
+- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
+
+## Boundaries
+
+- Never commit secrets. Keep keys in `.env` (gitignored). Do not read or print `.env`.
+- Ask before: deleting files you did not create, rewriting git history, pushing, or adding dependencies.
+- Report failures with the real output. Do not claim success for steps you skipped.

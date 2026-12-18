@@ -1,0 +1,37 @@
+# Maintenance targets for this repo. Run `make` to list them.
+# Needs devenv (https://devenv.sh); without it, set DEVENV="nix run nixpkgs#devenv --".
+
+DEVENV    ?= devenv
+TEMPLATES := python typescript rust godot-dotnet
+T         ?= python
+
+.DEFAULT_GOAL := help
+.PHONY: help check lint fmt init-test test test-all
+
+help: ## List the targets
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+check: ## Evaluate every template in a temp copy (fast, builds nothing)
+	@for t in $(TEMPLATES); do \
+	  tmp=$$(mktemp -d); cp -R templates/$$t/. $$tmp; \
+	  if (cd $$tmp && $(DEVENV) info >/dev/null 2>&1); then echo "ok    $$t"; else echo "FAIL  $$t"; rm -rf $$tmp; exit 1; fi; \
+	  rm -rf $$tmp; \
+	done
+
+lint: ## Check Nix formatting, statix, deadnix and the CI workflow
+	nix fmt -- --ci
+	nix run nixpkgs#statix -- check .
+	nix run nixpkgs#deadnix -- --fail .
+	nix run nixpkgs#actionlint -- .github/workflows/*.yml templates/*/.github/workflows/*.yml
+
+fmt: ## Format the Nix files
+	nix fmt
+
+init-test: ## nix flake init each template and check the files (git add new files first)
+	tests/flake-init.sh
+
+test: ## Run one template's real workflow: make test T=python
+	DEVENV="$(DEVENV)" tests/run.sh $(T)
+
+test-all: ## Run every template's workflow
+	@for t in $(TEMPLATES); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done

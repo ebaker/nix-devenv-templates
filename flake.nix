@@ -1,28 +1,68 @@
 {
   description = "devenv project templates";
 
-  outputs = { self }: {
-    templates = {
-      python = {
-        path = ./templates/python;
-        description = "Python 3 + venv + pip/uv + ruff";
-      };
-      godot-dotnet = {
-        path = ./templates/godot-dotnet;
-        description = "Godot 4 (Mono) with .NET 8 SDK";
-      };
-      typescript = {
-        path = ./templates/typescript;
-        description = "Node 22 + pnpm + TypeScript";
-      };
-      agents = {
-        path = ./templates/agents;
-        description = "Add-on: AGENTS.md, Claude Code + opencode + Codex config, .env.example";
-      };
-      rust = {
-        path = ./templates/rust;
-        description = "Rust stable toolchain via devenv";
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+  outputs =
+    { nixpkgs, ... }:
+    let
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
+      forAll = f: nixpkgs.lib.genAttrs systems (s: f nixpkgs.legacyPackages.${s});
+    in
+    {
+      # nix fmt: nixfmt via treefmt, which walks git-tracked files only (nix fmt -- --ci to verify)
+      formatter = forAll (pkgs: pkgs.nixfmt-tree);
+
+      templates = {
+        python = {
+          path = ./templates/python;
+          welcomeText = ''
+            Python 3.12 venv with pip, uv, ruff and pytest.
+
+            - `direnv allow` (or `devenv shell`)
+            - `make` lists the targets
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Python 3 + venv + pip/uv + ruff";
+        };
+        godot-dotnet = {
+          path = ./templates/godot-dotnet;
+          welcomeText = ''
+            Godot 4.7 Mono and .NET 10, with a hello-world project and Windows, Linux and macOS export presets.
+
+            - `direnv allow` (or `devenv shell`)
+            - `make` lists the targets: `import`, `build`, `lint`, `export`
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Godot 4.7 (Mono) with .NET 10 SDK, export templates, headless import/export";
+        };
+        typescript = {
+          path = ./templates/typescript;
+          welcomeText = ''
+            Node 22, pnpm and TypeScript.
+
+            - `direnv allow` (or `devenv shell`)
+            - `make` lists the targets
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Node 22 + pnpm + TypeScript";
+        };
+        rust = {
+          path = ./templates/rust;
+          welcomeText = ''
+            Rust toolchain from nixpkgs.
+
+            - `make test` runs the hello-world test
+            - `direnv allow` (or `devenv shell`)
+            - `make` lists the targets
+            - commit `devenv.lock` once it appears, so versions stay pinned
+          '';
+          description = "Rust stable toolchain via devenv";
+        };
       };
     };
-  };
 }

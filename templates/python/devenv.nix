@@ -9,9 +9,18 @@
     uv.enable = true;
   };
 
-  packages = [ pkgs.ruff ];
+  packages = [
+    pkgs.gnumake
+    pkgs.ruff
+    pkgs.ty
+  ];
 
-  scripts.test.exec = "pytest";
+  # Runs on commit once the shell has been entered in a git repo
+  git-hooks.hooks = {
+    ruff.enable = true;
+    ruff-format.enable = true;
+    nixfmt.enable = true;
+  };
 
   enterShell = ''
     python --version

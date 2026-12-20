@@ -25,6 +25,8 @@ common=(.envrc .gitignore .gitattributes .editorconfig devenv.nix devenv.yaml Ma
 extra() { # name -> template-specific files (a case, not an associative array: macOS bash is 3.2)
   case "$1" in
     base) echo "" ;;
+    nix) echo "flake.nix package/default.nix modules/nixos/default.nix modules/home-manager/default.nix tests/vm.nix" ;;
+    compose) echo "compose.yaml .env.example scripts/check.sh scripts/test-runtime.sh" ;;
     python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
     typescript) echo "package.json pnpm-lock.yaml tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
     typescript-vite) echo "scripts/bootstrap.mjs biome.json" ;;
@@ -34,7 +36,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
   esac
 }
 
-for t in base python typescript typescript-vite nextjs rust godot-dotnet; do
+for t in base nix compose python typescript typescript-vite nextjs rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
   # shellcheck disable=SC2086

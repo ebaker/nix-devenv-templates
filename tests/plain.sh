@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Simulates a user without Nix: runs a template's `make ci` with the tools on PATH and no devenv.
 # The tools come from `nix shell` here, standing in for a system install (rustup, nvm, pipx, ...).
-# Usage: tests/plain.sh <python|typescript|nextjs|rust>
+# Usage: tests/plain.sh <compose|python|typescript|nextjs|rust>
 set -euo pipefail
 t="${1:?usage: tests/plain.sh <template>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -12,6 +12,7 @@ if command -v devenv >/dev/null 2>&1; then
 fi
 
 case "$t" in
+  compose) pkgs=(docker docker-compose curl python3) ;;
   python) pkgs=(python312 ruff ty python312Packages.pytest) ;;
   typescript | nextjs) pkgs=(nodejs_22 pnpm git) ;;
   rust) pkgs=(cargo rustc clippy rustfmt) ;;

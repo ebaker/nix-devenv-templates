@@ -1,31 +1,63 @@
 #!/usr/bin/env bash
 # Runs a template's real workflow in a temp copy, inside its dev shell: format, lint, build, test (and, for Godot, three exports).
 # Also fails if formatting changed any file, so templates must ship already formatted.
-# Usage: tests/run.sh <base|python|typescript|typescript-vite|nextjs|rust|godot-dotnet>     (DEVENV overrides the devenv command)
+# Usage: tests/run.sh <template> (DEVENV overrides the devenv command)
 set -euo pipefail
 t="${1:?usage: tests/run.sh <template>}"
 read -ra devenv <<<"${DEVENV:-devenv}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+nextjs_project="template-test-nextjs-$$"
+nextjs_started=0
+docker_context="${DOCKER_TEST_CONTEXT:-default}"
+commit_if_changed() {
+  git add -A
+  if ! git diff --cached --quiet; then
+    git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m "$1"
+  fi
+}
+cleanup() {
+  local status=$?
+  trap - EXIT
+  if [[ "$t" == nextjs && "$nextjs_started" == 1 ]]; then
+    DOCKER_CONTEXT="$docker_context" "${devenv[@]}" shell -- docker --context "$docker_context" compose \
+      --project-directory "$tmp" \
+      --file "$tmp/compose.yaml" \
+      --project-name "$nextjs_project" \
+      down --volumes --remove-orphans >/dev/null 2>&1 || true
+  fi
+  rm -rf "$tmp"
+  exit "$status"
+}
+trap cleanup EXIT
 
 # Initialise like a user does: nix flake init drops executable bits, so scripts must not rely on them.
 # (It only sees git-tracked files: git add new files first.)
 cd "$tmp"
 git init -q .
 nix flake init -t "$root#$t" >/dev/null
-git add -A
-git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline
+  commit_if_changed baseline
 
 if [[ "$t" == nextjs || "$t" == typescript-vite ]]; then
   echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
   "${devenv[@]}" shell -- make bootstrap
-  git add -A
-  git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m bootstrapped
+  commit_if_changed bootstrapped
+fi
+
+if [[ "$t" == nix ]]; then
+  echo "== make init (create generated project lockfiles)"
+  "${devenv[@]}" shell -- make init
+  commit_if_changed locked
+else
+  echo "== devenv update (create generated project lockfile)"
+  "${devenv[@]}" update
+  commit_if_changed locked
 fi
 
 case "$t" in
   base) steps="fmt ci" ;;
+  nix) steps="ci build" ;;
+  compose) steps="ci" ;;
   python) steps="fmt ci" ;;
   typescript) steps="install fmt ci" ;;
   typescript-vite) steps="install fmt ci" ;;
@@ -39,13 +71,31 @@ echo "== $t: make $steps"
 "${devenv[@]}" shell -- make $steps
 
 if [[ "$t" == nextjs ]]; then
-  if [[ -z "${SKIP_DOCKER:-}" ]] && docker info >/dev/null 2>&1; then
-    echo "== make test-db (needs Docker; SKIP_DOCKER=1 skips)"
-    "${devenv[@]}" shell -- make test-db
-    docker compose down -v
+  if [[ "${SKIP_DOCKER:-0}" == 1 ]]; then
+    echo "== skipping optional Next.js Docker integration test (SKIP_DOCKER=1)"
+  elif DOCKER_CONTEXT="$docker_context" "${devenv[@]}" shell -- docker --context "$docker_context" info >/dev/null 2>&1; then
+    echo "== make test-db (isolated Compose project)"
+    nextjs_started=1
+    DOCKER_CONTEXT="$docker_context" COMPOSE_FILE="$tmp/compose.yaml" COMPOSE_PROJECT_NAME="$nextjs_project" \
+      "${devenv[@]}" shell -- make test-db
   else
-    echo "== skipping make test-db: no Docker, or SKIP_DOCKER is set"
+    echo "== skipping make test-db: local Docker daemon unavailable"
   fi
+fi
+
+if [[ "$t" == compose ]]; then
+  if [[ "${SKIP_DOCKER:-0}" == 1 && "${REQUIRE_DOCKER:-0}" != 1 ]]; then
+    echo "== skipping optional Compose runtime test (SKIP_DOCKER=1)"
+  else
+    echo "== make test-runtime (isolated Compose project, context $docker_context)"
+    REQUIRE_DOCKER="${REQUIRE_DOCKER:-0}" DOCKER_TEST_CONTEXT="$docker_context" \
+      "${devenv[@]}" shell -- make test-runtime
+  fi
+fi
+
+if [[ "$t" == nix && "${RUN_NIXOS_VM:-0}" == 1 ]]; then
+  echo "== make test-vm (Linux NixOS VM integration test)"
+  "${devenv[@]}" shell -- make test-vm
 fi
 
 if [[ "$t" == godot-dotnet ]]; then
@@ -58,11 +108,16 @@ if [[ "$t" == godot-dotnet ]]; then
   done
 fi
 
-echo "== make clean"
-"${devenv[@]}" shell -- make clean
+if [[ "$t" == compose || "$t" == nextjs ]]; then
+  echo "== skipping generic clean; test cleanup is scoped to its disposable project"
+else
+  echo "== make clean"
+  "${devenv[@]}" shell -- make clean
+fi
 
-if ! git diff --exit-code --stat; then
-  echo "FAIL: formatting changed files; commit the formatted versions" >&2
+if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
+  git status --short >&2
+  echo "FAIL: template test modified tracked files or left untracked output" >&2
   exit 1
 fi
 echo "PASS $t"

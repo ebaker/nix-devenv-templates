@@ -24,6 +24,8 @@
             Pick a template by name:
 
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
@@ -45,6 +47,30 @@
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
           description = "Bare devenv project: git hooks, CI, editorconfig, no language";
+        };
+        nix = {
+          path = ./templates/nix;
+          welcomeText = ''
+            Nix package and module starter for NixOS, Home Manager and reusable flake outputs.
+
+            - `git init`, then `make init` to create the project's `flake.lock` and `devenv.lock`
+            - commit both lockfiles so builds use the same pinned inputs
+            - `direnv allow` (or `devenv shell`)
+            - `make` lists targets; `make ci` runs fast checks
+            - `make test-vm` runs the optional Linux VM integration test
+          '';
+          description = "Nix package, NixOS service and Home Manager module";
+        };
+        compose = {
+          path = ./templates/compose;
+          welcomeText = ''
+            Self-hosted service deployment managed with standard Docker Compose.
+
+            - Copy `.env.example` to `.env`, then `make up`
+            - `make ci` validates configuration without a container daemon
+            - `make test` runs an isolated runtime smoke test when Docker is available
+          '';
+          description = "Self-hosted service deployment with Docker Compose";
         };
         nextjs = {
           path = ./templates/nextjs;

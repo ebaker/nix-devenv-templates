@@ -1,0 +1,17 @@
+# AGENTS.md
+
+## What this project is
+
+A language-neutral Docker Compose deployment template for an existing containerized service.
+
+## Environment and commands
+
+Docker Compose v2.17 or later is required. Nix/devenv is optional and supplies the CLI for development. Use `make DEVENV=0 <target>` to bypass devenv. Run `make check` for daemon-free JSON configuration validation, `make test` for an isolated runtime smoke test where Docker is available, and `REQUIRE_DOCKER=1 make test-runtime` when runtime coverage is mandatory.
+
+## Conventions
+
+Keep services unprivileged, avoid host networking and broad host mounts, bind privately by default, pin image versions, document environment values, and preserve named volumes during ordinary cleanup. Runtime tests must pass explicit Compose files, projects and environment files and use isolated resources. Keep Make targets thin.
+
+## Boundaries
+
+Do not commit `.env` or secrets. Runtime tests must use their own unique Compose project and clean up only their own resources. Never deploy to production hosts or alter unrelated container services.

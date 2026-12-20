@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [base, python, typescript, nextjs, rust, godot-dotnet]
+        template: [base, nix, python, typescript, nextjs, rust, godot-dotnet]
         exclude:
           # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
           - os: macos-latest
@@ -64,13 +64,22 @@ jobs:
       - if: always()
         run: docker compose down -v
 
+  compose-runtime:
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Run isolated Compose runtime test (Docker required)
+        run: REQUIRE_DOCKER=1 make test T=compose
+
   plain:
     needs: lint
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [python, typescript, nextjs, rust]
+        template: [compose, python, typescript, nextjs, rust]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

@@ -1,6 +1,6 @@
 # nix-devenv-templates
 
-Starter projects with a reproducible toolchain, for the stacks I actually use: Python, TypeScript, Rust and Godot (C#).
+Starter projects for Nix packages and modules, Compose deployments, and the stacks I use: Python, TypeScript, Rust and Godot (C#).
 
 ![nextjs canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/nextjs-canary.yml/badge.svg)
 ![typescript-vite canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/typescript-vite-canary.yml/badge.svg)
@@ -14,6 +14,8 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 
 | Template | Contents |
 |---|---|
+| `nix` | Reusable Nix package, NixOS service module, Home Manager module and optional Linux VM test |
+| `compose` | Language-neutral Docker Compose service deployment with private binding, healthcheck and persistent volume |
 | `base` | No language: git hooks, CI, `.editorconfig`, `AGENTS.md`; add your own language |
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
@@ -41,8 +43,8 @@ Copy this into a prompt (or follow it by hand). It works for a person or an AI a
 ```text
 Start a new project from github:ebaker/nix-devenv-templates.
 1. In a new, empty directory, run `git init`, then
-   nix flake init -t github:ebaker/nix-devenv-templates#<python|typescript|typescript-vite|rust|godot-dotnet>
-2. Run `direnv allow` (or `devenv shell`). This creates devenv.lock; commit it.
+   nix flake init -t github:ebaker/nix-devenv-templates#<nix|compose|python|typescript|typescript-vite|rust|godot-dotnet>
+2. For most templates, run `direnv allow` (or `devenv shell`) to create `devenv.lock`. For `nix`, run `make init` to create both `flake.lock` and `devenv.lock`. Commit generated locks in your project.
 3. Replace the hello-world code, and edit AGENTS.md: describe the project and its conventions.
 4. `make ci` must pass before every commit. Git hooks format and lint on commit.
 5. Install nothing outside devenv.nix; change toolchain versions there.
@@ -50,7 +52,7 @@ Start a new project from github:ebaker/nix-devenv-templates.
 
 ## Make targets
 
-The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
+The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test; the `nix` and `compose` templates provide package/module checks and deployment validation, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
 
 ## AI agents
 
@@ -68,3 +70,11 @@ Each language template ships an `AGENTS.md` with that template's commands, and a
 ## Add a template
 
 Create `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore` and a `Makefile`, register it in `flake.nix` (with a `welcomeText`), add it to the table above, list it in `TEMPLATES` and `tests/run.sh`, and in `tests/flake-init.sh`. `make lint check test init-test` must pass.
+
+## Infrastructure templates and migration notes
+
+Use `nix` for reusable Nix packages and modules. Move a package expression into `package/`, expose it from `packages.<system>`, then import the NixOS or Home Manager module from consuming flakes. The example service and user package both reference the same package output. The VM check is Linux-only and runs separately from routine CI.
+
+Use `compose` for services that should deploy with Docker Compose without Nix. Copy `.env.example` to `.env`, keep secrets out of Git, pin image tags, and adapt the service, healthcheck and persistence paths. The template binds locally by default and leaves production hardening, backup policy and external ingress to the operator. Static validation uses `docker compose config`; the isolated runtime test is optional when no daemon is present.
+
+Both templates keep `make ci` as the portable CI entry point. A Forgejo workflow can check out the project, install/enable Nix and devenv where needed, then invoke `make ci`; Compose runtime tests can run in a separate job on a runner with a container engine.

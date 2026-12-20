@@ -3,6 +3,7 @@
 
 DEVENV    ?= devenv
 TEMPLATES := base nix compose python typescript typescript-vite nextjs rust godot-dotnet
+ADDONS    := secrets
 T         ?= python
 
 .DEFAULT_GOAL := help
@@ -17,6 +18,7 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	  if (cd $$tmp && $(DEVENV) info >/dev/null 2>&1); then echo "ok    $$t"; else echo "FAIL  $$t"; rm -rf $$tmp; exit 1; fi; \
 	  rm -rf $$tmp; \
 	done
+	DEVENV="$(DEVENV)" tests/secrets.sh check
 
 lint: ## Check Nix formatting, statix, deadnix and the CI workflow
 	nix fmt -- --ci
@@ -37,4 +39,4 @@ test-plain: ## Run a template's `make ci` without devenv, as a non-Nix user woul
 	tests/plain.sh $(T)
 
 test-all: ## Run every template's workflow
-	@for t in $(TEMPLATES); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done
+	@for t in $(TEMPLATES) $(ADDONS); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done

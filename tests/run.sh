@@ -6,6 +6,9 @@ set -euo pipefail
 t="${1:?usage: tests/run.sh <template>}"
 read -ra devenv <<<"${DEVENV:-devenv}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+if [[ "$t" == secrets ]]; then
+  exec "$root/tests/secrets.sh" test
+fi
 tmp="$(mktemp -d)"
 nextjs_project="template-test-nextjs-$$"
 nextjs_started=0

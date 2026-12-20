@@ -45,4 +45,18 @@ for t in base nix compose python typescript typescript-vite nextjs rust godot-do
   rm -rf "$d"
 done
 
+echo "== apply secrets add-on to base"
+d="$(init base)"
+snapshot="$(mktemp -d)"
+for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
+(cd "$d" && nix flake init -t "$root#secrets" >/dev/null 2>&1) || {
+  echo "  secrets add-on init failed on base" >&2
+  fail=1
+}
+expect "$d" .sops.yaml devenv.secrets.nix secrets.example.yaml secrets.gitignore SECRETS.md
+for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
+  cmp -s "$snapshot/$f" "$d/$f" || { echo "  secrets add-on changed existing $f" >&2; fail=1; }
+done
+rm -rf "$snapshot" "$d"
+
 [[ $fail -eq 0 ]] && echo "PASS flake-init" || { echo "FAIL flake-init" >&2; exit 1; }

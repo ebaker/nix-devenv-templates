@@ -26,6 +26,7 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
             - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#secrets`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
@@ -71,6 +72,17 @@
             - `make test` runs an isolated runtime smoke test when Docker is available
           '';
           description = "Self-hosted service deployment with Docker Compose";
+        };
+        secrets = {
+          path = ./templates/secrets;
+          welcomeText = ''
+            Add SOPS and age secret handling to an application project.
+
+            - Read `SECRETS.md` and replace the placeholder age recipients in `.sops.yaml`
+            - Import `devenv.secrets.nix` and merge `secrets.gitignore` into the existing project
+            - Create and encrypt `secrets.yaml`, then run commands with `sops exec-env`
+          '';
+          description = "SOPS + age encrypted application secrets injected per command";
         };
         nextjs = {
           path = ./templates/nextjs;

@@ -16,6 +16,7 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 |---|---|
 | `nix` | Reusable Nix package, NixOS service module, Home Manager module and optional Linux VM test |
 | `compose` | Language-neutral Docker Compose service deployment with private binding, healthcheck and persistent volume |
+| `secrets` | Add-on for existing devenv projects: SOPS + age encrypted app secrets injected per command |
 | `base` | No language: git hooks, CI, `.editorconfig`, `AGENTS.md`; add your own language |
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
@@ -36,6 +37,8 @@ direnv allow   # or: devenv shell
 Requires [Nix](https://nixos.org) (flakes enabled), [devenv](https://devenv.sh/getting-started/) and optionally direnv. Works on Linux and macOS; on Windows use WSL2. After the first `devenv shell`, commit the generated `devenv.lock` in your project so toolchain versions stay pinned.
 Local path works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
 
+The `secrets` add-on is for an existing devenv project. Run `nix flake init -t github:ebaker/nix-devenv-templates#secrets` from that project, then follow its `SECRETS.md` to import the helper and merge the ignore rules. It avoids replacing the project's `devenv.nix`, `.gitignore`, or README.
+
 ## Start a new project
 
 Copy this into a prompt (or follow it by hand). It works for a person or an AI agent.
@@ -52,7 +55,7 @@ Start a new project from github:ebaker/nix-devenv-templates.
 
 ## Make targets
 
-The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test; the `nix` and `compose` templates provide package/module checks and deployment validation, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
+The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every standalone language template ships a hello-world project with a test; the `nix` and `compose` templates provide package/module checks and deployment validation, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`. They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. The `secrets` add-on has a focused overlay and encryption-hook test (`make test T=secrets`). In this repo, `make check` evaluates standalone templates and the secrets add-on, `make init-test` checks `nix flake init` and the add-on overlay, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
 
 ## AI agents
 
@@ -69,7 +72,7 @@ Each language template ships an `AGENTS.md` with that template's commands, and a
 
 ## Add a template
 
-Create `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore` and a `Makefile`, register it in `flake.nix` (with a `welcomeText`), add it to the table above, list it in `TEMPLATES` and `tests/run.sh`, and in `tests/flake-init.sh`. `make lint check test init-test` must pass.
+Create standalone `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore` and a `Makefile`, register it in `flake.nix` (with a `welcomeText`), add it to the table above, list it in `TEMPLATES` and `tests/run.sh`, and in `tests/flake-init.sh`. Add-ons must use collision-safe filenames and a focused test that applies them to an initialized project. `make lint check test init-test` must pass.
 
 ## Infrastructure templates and migration notes
 

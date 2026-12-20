@@ -3,8 +3,10 @@
 Starter projects with a reproducible toolchain, for the stacks I actually use: Python, TypeScript, Rust and Godot (C#).
 
 ![nextjs canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/nextjs-canary.yml/badge.svg)
+![typescript-vite canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/typescript-vite-canary.yml/badge.svg)
 
 The badge is a weekly check that the `nextjs` template still bootstraps against the latest `create-next-app` and runs. If it is red, a Next.js change needs a fix in `templates/nextjs`; it can also be run by hand from the Actions tab.
+The Vite badge checks that the `typescript-vite` template bootstraps against the latest `create-vite` and runs. A failure means its bootstrap patches may need an update.
 
 ## Why this exists
 
@@ -16,6 +18,7 @@ I kept rebuilding the same [devenv](https://devenv.sh) setup for every new proje
 | `python` | Python 3.12, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
 | `godot-dotnet` | Godot 4.7 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
 | `typescript` | Node 22, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |
+| `typescript-vite` | React + TypeScript + Vite, scaffolded with current `create-vite`, Biome and Vitest |
 | `nextjs` | Next.js + Postgres with Docker Compose (runs without Nix), Biome, tests, smoke test. Scaffolded by `make bootstrap` with the current `create-next-app`, so it never goes stale |
 | `rust` | Rust toolchain from nixpkgs, clippy, rustfmt, rust-analyzer |
 
@@ -38,7 +41,7 @@ Copy this into a prompt (or follow it by hand). It works for a person or an AI a
 ```text
 Start a new project from github:ebaker/nix-devenv-templates.
 1. In a new, empty directory, run `git init`, then
-   nix flake init -t github:ebaker/nix-devenv-templates#<python|typescript|rust|godot-dotnet>
+   nix flake init -t github:ebaker/nix-devenv-templates#<python|typescript|typescript-vite|rust|godot-dotnet>
 2. Run `direnv allow` (or `devenv shell`). This creates devenv.lock; commit it.
 3. Replace the hello-world code, and edit AGENTS.md: describe the project and its conventions.
 4. `make ci` must pass before every commit. Git hooks format and lint on commit.
@@ -47,7 +50,7 @@ Start a new project from github:ebaker/nix-devenv-templates.
 
 ## Make targets
 
-The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
+The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every language template ships a hello-world project with a test, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`: `make` lists the targets (`test`, `lint`, `fmt`, `ci`, `clean`, ...). They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. In this repo: `make check` evaluates every template, `make test T=python` runs a template's real workflow (format, lint, build, test, and for Godot three exports), `make init-test` checks `nix flake init`, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
 
 ## AI agents
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs a template's real workflow in a temp copy, inside its dev shell: format, lint, build, test (and, for Godot, three exports).
 # Also fails if formatting changed any file, so templates must ship already formatted.
-# Usage: tests/run.sh <base|python|typescript|nextjs|rust|godot-dotnet>     (DEVENV overrides the devenv command)
+# Usage: tests/run.sh <base|python|typescript|typescript-vite|nextjs|rust|godot-dotnet>     (DEVENV overrides the devenv command)
 set -euo pipefail
 t="${1:?usage: tests/run.sh <template>}"
 read -ra devenv <<<"${DEVENV:-devenv}"
@@ -17,8 +17,8 @@ nix flake init -t "$root#$t" >/dev/null
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline
 
-if [[ "$t" == nextjs ]]; then
-  echo "== make bootstrap (scaffolds with the current create-next-app; needs network)"
+if [[ "$t" == nextjs || "$t" == typescript-vite ]]; then
+  echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
   "${devenv[@]}" shell -- make bootstrap
   git add -A
   git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m bootstrapped
@@ -28,6 +28,7 @@ case "$t" in
   base) steps="fmt ci" ;;
   python) steps="fmt ci" ;;
   typescript) steps="install fmt ci" ;;
+  typescript-vite) steps="install fmt ci" ;;
   nextjs) steps="install fmt ci" ;;
   rust) steps="fmt ci" ;;
   godot-dotnet) steps="fmt ci" ;;

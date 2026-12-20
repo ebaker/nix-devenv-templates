@@ -26,6 +26,7 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
             - `nix flake init -t github:ebaker/nix-devenv-templates#nextjs`
             - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
             - `nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet`
@@ -89,6 +90,18 @@
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
           description = "Node 22 + pnpm + TypeScript";
+        };
+        typescript-vite = {
+          path = ./templates/typescript-vite;
+          welcomeText = ''
+            React + TypeScript + Vite, scaffolded with the current create-vite.
+
+            - `git init`, then `direnv allow` (or `devenv shell`)
+            - `make bootstrap` once: scaffolds the app and adds Biome and tests
+            - `make dev` starts the Vite server on :5173
+            - commit everything, including `devenv.lock` and `pnpm-lock.yaml`
+          '';
+          description = "React + TypeScript + Vite with Biome and node tests";
         };
         rust = {
           path = ./templates/rust;

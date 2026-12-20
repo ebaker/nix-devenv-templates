@@ -1,0 +1,32 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "files": {
+    "includes": ["src/**/*.{ts,tsx}", "scripts/**/*.mjs", "vite.config.ts"]
+  },
+  "overrides": [
+    {
+      "includes": ["src/App.tsx", "src/main.tsx"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "noAmbiguousAnchorText": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    }
+  ],
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2
+  }
+}

@@ -1,0 +1,34 @@
+# AGENTS.md
+
+Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.md` just points here.
+
+## What this project is
+
+A React + TypeScript app served and built with Vite. Its generated starter counter is tested with Vitest and React Testing Library.
+
+## Environment
+
+- A fresh copy of this template is not a project yet: run `make bootstrap` once. It scaffolds with current `create-vite` and installs dependencies.
+- Without Nix, use Node 22 and pnpm.
+- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- `make` lists the targets. They call `pnpm run` scripts from `package.json`, which work without make.
+
+## Commands
+
+- Install: `make install`; dev: `make dev` (Vite on http://localhost:5173)
+- Test: `make test` (Vitest + jsdom, no browser required)
+- Lint: `make lint` (Biome); format: `make fmt`
+- Typecheck: `make typecheck`; build: `make build`; CI: `make ci`
+- Clean: `make clean`
+
+## Conventions
+
+- Keep React components in `src/`; test their behavior with Vitest and React Testing Library.
+- Scripts live in `package.json`; `biome.json` configures lint, format and sorted imports.
+- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
+
+## Boundaries
+
+- Never commit secrets. Keep keys in `.env` (gitignored).
+- Ask before: deleting files you did not create, rewriting git history, pushing, or adding dependencies.
+- Report failures with the real output. Do not claim success for steps you skipped.

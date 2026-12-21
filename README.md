@@ -1,90 +1,100 @@
 # nix-devenv-templates
 
-Starter projects for Nix packages and modules, Compose deployments, and the stacks I use: Python, TypeScript, Rust and Godot (C#).
+Project starters built around [devenv](https://devenv.sh): Nix packages and modules, Compose deployments, and language projects.
 
 ![nextjs canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/nextjs-canary.yml/badge.svg)
 ![typescript-vite canary](https://github.com/ebaker/nix-devenv-templates/actions/workflows/typescript-vite-canary.yml/badge.svg)
 
-The badge is a weekly check that the `nextjs` template still bootstraps against the latest `create-next-app` and runs. If it is red, a Next.js change needs a fix in `templates/nextjs`; it can also be run by hand from the Actions tab.
-The Vite badge checks that the `typescript-vite` template bootstraps against the latest `create-vite` and runs. A failure means its bootstrap patches may need an update.
+## Quick start
 
-Standalone projects commit their generated `devenv.lock` and ecosystem lockfiles so exact dependency resolutions are reproducible. Framework templates use the dependency versions selected by their current upstream scaffold and preserve the generated lockfile; upgrades should follow that framework's compatibility guidance.
+On Linux or WSL, follow [devenv's installation guide](https://devenv.sh/getting-started/) to install Nix and devenv.
 
-## Why this exists
+### macOS, starting without Nix
 
-I kept rebuilding the same [devenv](https://devenv.sh) setup for every new project. Each template here is a working hello-world with the toolchain pinned through Nix, so it behaves the same on a Mac and on Linux, and with formatting, linting, tests, git hooks and CI wired up from the first commit. It also ships an `AGENTS.md` with the project's real commands, so an AI coding agent knows how to build and test it without guessing.
-
-| Template | Contents |
-|---|---|
-| `nix` | Reusable Nix package, NixOS service module, Home Manager module and optional Linux VM test |
-| `compose` | Language-neutral Docker Compose service deployment with private binding, healthcheck and persistent volume |
-| `secrets` | Add-on for existing devenv projects: SOPS + age encrypted app secrets injected per command |
-| `playwright` | Add-on for existing devenv projects: isolated Playwright tests and direct browser automation |
-| `base` | No language: git hooks, CI, `.editorconfig`, `AGENTS.md`; add your own language |
-| `python` | Python 3.15, venv, pip + uv, ruff (lint, format, sorted imports), ty (types), pytest |
-| `godot-dotnet` | Godot 4.8 Mono + .NET 10 starter project with Windows, Linux and macOS export presets (Linux, Apple Silicon) |
-| `typescript` | Node 26 LTS, pnpm, TypeScript 7, Biome (lint, format, sorted imports), `node --test` |
-| `typescript-vite` | React + TypeScript + Vite, scaffolded with current `create-vite`, Biome and Vitest |
-| `nextjs` | Next.js + Postgres with Docker Compose (runs without Nix), Biome, tests, smoke test. Scaffolded by `make bootstrap` with the current `create-next-app`, so it never goes stale |
-| `rust` | Rust toolchain from nixpkgs, clippy, rustfmt, rust-analyzer |
-
-## Use
-
-`nix flake init -t github:ebaker/nix-devenv-templates` on its own prints the list of templates.
+Install [Determinate Nix for macOS](https://docs.determinate.systems/getting-started/individuals/) using its macOS package installer. Open a new terminal, then install devenv in your user profile:
 
 ```sh
+nix profile install nixpkgs#devenv
+nix --version
+devenv --version
+```
+
+Determinate Nix supports flakes and the `nix` command without extra feature flags. direnv is optional. Install it with `brew install direnv` or `nix profile install nixpkgs#direnv`, then [enable the hook for your shell](https://direnv.net/docs/hook.html). On the default macOS zsh, add `eval "$(direnv hook zsh)"` to `~/.zshrc` and restart the terminal.
+
+In a project, run `direnv allow` once. Without direnv, run `devenv shell` for an interactive environment; `make` targets enter devenv automatically.
+
+### Create a project
+
+For example, create a Python project:
+
+```sh
+mkdir my-python-project
+cd my-python-project
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#python
-direnv allow   # or: devenv shell
+make ci
 ```
 
-Requires [Nix](https://nixos.org) (flakes enabled), [devenv](https://devenv.sh/getting-started/) and optionally direnv. Works on Linux and macOS; on Windows use WSL2. After the first `devenv shell`, commit the generated `devenv.lock` in your project so toolchain versions stay pinned. For the Nix template, run `make init` to generate both `flake.lock` and `devenv.lock`. Generated project locks and language lockfiles such as `pnpm-lock.yaml` should be committed; this template repository omits generated Nix lockfiles.
-Local path works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
+Replace `python` with any standalone template from the table below.
 
-The `secrets` add-on is for an existing devenv project. Run `nix flake init -t github:ebaker/nix-devenv-templates#secrets` from that project, then follow its `SECRETS.md` to import the helper and merge the ignore rules. It avoids replacing the project's `devenv.nix`, `.gitignore`, or README.
+The first devenv shell creates `devenv.lock`; commit it with the project. Also commit language lockfiles such as `pnpm-lock.yaml`. For the `nix` template, run `make init` to create both `flake.lock` and `devenv.lock` before running the other targets.
 
-The `playwright` add-on keeps its Node package and tests under `.playwright/`, so it can accompany an existing app without replacing its package manifest. Import `devenv.playwright.nix` and follow `PLAYWRIGHT.md`. For a pure browser automation repository, initialize `base` and apply the add-on there.
+Make targets enter devenv automatically when it is installed, so `direnv allow` is optional. For an interactive shell, run `direnv allow` or `devenv shell`. Replace the example code, then update `AGENTS.md` with the project's purpose and conventions. `make ci` is the common validation command.
 
-## Start a new project
+## Templates
 
-Copy this into a prompt (or follow it by hand). It works for a person or an AI agent.
+| Template | Includes |
+|---|---|
+| `base` | Minimal devenv project with git hooks, CI and shared project files |
+| `nix` | Reusable Nix package, NixOS service module, Home Manager module and optional Linux VM test |
+| `compose` | Language-neutral Docker Compose service with private binding, healthcheck and persistent volume |
+| `python` | Python 3.15, venv, pip, uv, ruff, ty and pytest |
+| `typescript` | Node 26 LTS, pnpm, TypeScript 7, Biome and `node --test` |
+| `typescript-vite` | React, TypeScript and Vite, scaffolded from current `create-vite` |
+| `nextjs` | Next.js and Postgres, scaffolded from current `create-next-app` |
+| `rust` | Rust toolchain, clippy, rustfmt and rust-analyzer |
+| `godot-dotnet` | Godot 4.8 Mono and .NET 10, with Windows, Linux and macOS export presets |
 
-```text
-Start a new project from github:ebaker/nix-devenv-templates.
-1. In a new, empty directory, run `git init`, then
-   nix flake init -t github:ebaker/nix-devenv-templates#<nix|compose|python|typescript|typescript-vite|rust|godot-dotnet>
-2. Run `direnv allow` (or `devenv shell`) to initialize devenv. For `nix`, run `make init` to create both `flake.lock` and `devenv.lock`. Commit generated Nix locks and language lockfiles in your project.
-3. Replace the hello-world code, and edit AGENTS.md: describe the project and its conventions.
-4. `make ci` must pass before every commit. Git hooks format and lint on commit.
-5. Use `devenv.nix` to declare development tools. Follow the template README for required deployment tools such as Docker Compose, which may be used without Nix.
-```
+`nix flake init -t github:ebaker/nix-devenv-templates` lists the available templates. A local checkout works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
 
-## Make targets
+## Add-ons
 
-The Makefile is optional: it only calls each ecosystem's own commands (`package.json` scripts for TypeScript, cargo aliases in `.cargo/config.toml` for Rust, the tools directly for Python and Godot), so `pnpm run typecheck` and `cargo lint` work without it. Every standalone language template ships a hello-world project with a test; the `nix` and `compose` templates provide package/module checks and deployment validation, a `ci` workflow for GitHub Actions (`make ci` in the dev shell), git hooks that format and lint on commit (devenv `git-hooks`, installed when you enter the shell inside a git repo), an `AGENTS.md` (with that template's commands), `.gitignore` (OS, editors, ecosystem), `.editorconfig` and a `Makefile`. They work with or without direnv, because outside the dev shell each command is run through `devenv shell --`. The `nextjs` and `typescript-vite` templates scaffold their app from the current upstream starter during `make bootstrap`. The `secrets` and `playwright` add-ons have focused overlay tests (`make test T=secrets` and `make test T=playwright`). In this repo, `make check` evaluates standalone templates and add-on overlays, `make init-test` checks `nix flake init` and add-on overlays, `make lint` runs nixfmt, statix, deadnix and actionlint, and `make fmt` formats the Nix files.
+Add-ons layer onto an existing devenv project and avoid replacing its main files.
 
-## AI agents
+- `secrets`: SOPS and age secrets injected for individual commands. Initialize it with `nix flake init -t github:ebaker/nix-devenv-templates#secrets`, then follow `SECRETS.md` to import the module and merge its ignore rules.
+- `playwright`: Playwright Test and direct browser automation under `.playwright/`. Initialize with `nix flake init -t github:ebaker/nix-devenv-templates#playwright`, then import `devenv.playwright.nix` and follow `PLAYWRIGHT.md`.
 
-Each language template ships an `AGENTS.md` with that template's commands, and a `CLAUDE.md` that just points to it (`@AGENTS.md`); opencode and Codex read `AGENTS.md` directly. Personal, cross-project settings (providers, API keys, global instructions) belong in your home directory, not in a project.
+For a standalone browser automation project, start with `base` and add Playwright.
 
-## Godot notes
+## Working with coding agents
 
-- Commands: `godot`, `godot-import`, `godot-export "<preset>" <out>`, and on Linux `godot-xvfb`. Exports use the export templates from nixpkgs. CI runs formatting, build and headless import; it does not exercise platform exports. `godot-xvfb` is untested.
-- The starter is a minimal project (`Game.csproj`, `Game.sln`, `export_presets.cfg`). Exports need the `.sln` next to the `.csproj`, `net10.0`, and `Godot.NET.Sdk` equal to the Godot version in the shell.
-- nixpkgs' Godot wrapper puts a .NET 8 SDK first on `PATH`, so the template runs the unwrapped editor (`$GODOT_BIN`) with a .NET 10 SDK (Godot 4.8 requires .NET 10 or later).
-- macOS exports need `rendering/textures/vram_compression/import_etc2_astc=true` in `project.godot` (arm64/universal), and ad-hoc signing (`codesign/codesign=1`) so the app runs on Apple Silicon.
-- Under WSL it forces software rendering, because the GPU pass-through can crash Godot.
-- The Godot development shell includes `xdg-user-dirs`, which Godot needs for headless project import.
-- On Apple Silicon the first `devenv shell` may compile Godot if it is not in the binary cache.
+Every template includes an `AGENTS.md` with its commands and project conventions. `CLAUDE.md` points to the same instructions. Codex and other agents that read `AGENTS.md` can use it directly.
 
-## Add a template
+When asking an agent to start a project, specify the template and ask it to initialize an empty directory, keep the generated lockfiles, replace the example implementation, and run `make ci`.
 
-Create standalone `templates/<name>/` with `devenv.nix`, `devenv.yaml`, `.envrc`, `.gitignore` and a `Makefile`, register it in `flake.nix` (with a `welcomeText`), add it to the table above, list it in `TEMPLATES` and `tests/run.sh`, and in `tests/flake-init.sh`. Add-ons must use collision-safe filenames and a focused test that applies them to an initialized project. `make lint check test init-test` must pass.
+## Repository checks
 
-## Infrastructure templates and migration notes
+These commands maintain and test this template repository:
 
-Use `nix` for reusable Nix packages and modules. Move a package expression into `package/`, expose it from `packages.<system>`, then import the NixOS or Home Manager module from consuming flakes. The example service and user package both reference the same package output. The VM check is Linux-only and runs separately from routine CI.
+| Command | What it does |
+|---|---|
+| `make lint` | Checks Nix formatting, statix, deadnix and GitHub Actions workflows |
+| `make check` | Evaluates each template and add-on without building packages |
+| `make init-test` | Initializes each template with `nix flake init` and checks its files |
+| `make test T=<name>` | Runs one template's workflow in a disposable project |
+| `make test-all` | Runs every standalone template and add-on test |
+| `make test-plain T=compose` | Runs a template's CI command without devenv |
 
-Use `compose` for services that should deploy with Docker Compose without Nix. Copy `.env.example` to `.env`, keep secrets out of Git, pin image tags, and adapt the service, healthcheck and persistence paths. The template binds locally by default and leaves production hardening, backup policy and external ingress to the operator. Static validation uses `docker compose config`; the isolated runtime test is optional when no daemon is present.
+Compose runtime tests use isolated disposable projects. They run when Docker is available and can be skipped with `SKIP_DOCKER=1`; CI jobs that require Docker should set `REQUIRE_DOCKER=1`. The NixOS VM test is optional: `RUN_NIXOS_VM=1 make test T=nix`.
 
-Both templates keep `make ci` as the portable CI entry point. A Forgejo workflow can check out the project, install/enable Nix and devenv where needed, then invoke `make ci`; Compose runtime tests can run in a separate job on a runner with a container engine.
+## Notes
+
+- `nextjs` and `typescript-vite` scaffold from current upstream starters during `make bootstrap`. Weekly canary workflows test those bootstrap scripts against upstream changes.
+- `godot-dotnet` runs the unwrapped nixpkgs editor with the .NET 10 SDK because the nixpkgs wrapper puts .NET 8 first on `PATH`. Its shell includes `xdg-user-dirs` for headless project import. Apple Silicon may compile Godot locally if the binary cache has no matching build.
+- `nix` keeps NixOS modules and the VM test Linux-only. Home Manager checks use mocked option evaluation, not a complete Home Manager installation.
+- `compose` deploys with ordinary Docker Compose and does not require Nix or devenv at runtime. Its default port binding is localhost-only. Production ingress, secrets, backups and hardening remain deployment-specific.
+- Forgejo or another CI provider can run the same `make ci` target; provider workflows should stay thin.
+
+## Contributing a template
+
+Standalone templates live in `templates/<name>/`. Register one in `flake.nix`, the template table above, `TEMPLATES` in the root `Makefile`, `tests/run.sh` and `tests/flake-init.sh`. Add-ons use collision-safe files and a focused overlay test. Before submitting, run `make lint`, `make check`, `make init-test` and the relevant `make test T=<name>`.

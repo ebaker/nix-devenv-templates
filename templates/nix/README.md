@@ -5,8 +5,8 @@ A small flake starter for reusable packages, NixOS services and Home Manager mod
 ## Initialize and work
 
 ```sh
-nix flake init -t github:ebaker/nix-devenv-templates#nix
 git init
+nix flake init -t github:ebaker/nix-devenv-templates#nix
 make init      # creates flake.lock and devenv.lock
 git add -A && git commit -m "Initialize Nix project"
 direnv allow   # or: devenv shell

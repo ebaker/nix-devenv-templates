@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 <!-- One or two sentences: what it does and who it is for. -->
 
-Node 22, pnpm and TypeScript 7 (ESM, `NodeNext`).
+Node 26 LTS, pnpm and TypeScript 7 (ESM, `NodeNext`).
 
 ## Environment
 

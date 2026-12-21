@@ -13,7 +13,10 @@
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
     nixfmt.enable = true;
-    end-of-file-fixer.enable = true;
+    end-of-file-fixer = {
+      enable = true;
+      excludes = [ "^(devenv|flake)\\.lock$" ];
+    };
     trim-trailing-whitespace.enable = true;
     check-merge-conflicts.enable = true;
   };

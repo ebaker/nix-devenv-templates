@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 let
-  godot = pkgs.godot_4_7-mono;
+  godot = pkgs.godot_4_8-mono;
   # Linux and Apple Silicon. On other platforms (Intel mac) only the .NET SDK is provided.
   hasGodot = lib.meta.availableOn pkgs.stdenv.hostPlatform godot;
   dataHome =
@@ -11,7 +11,7 @@ let
       "\${XDG_DATA_HOME:-$HOME/.local/share}/godot";
 in
 {
-  # Godot 4.7 projects target net10.0. nixpkgs' Godot wrapper puts a .NET 8 SDK first on PATH,
+  # Godot 4.8 projects target net10.0. nixpkgs' Godot wrapper puts a .NET 8 SDK first on PATH,
   # so run the unwrapped editor (see GODOT_BIN below) with the SDK from here.
   languages.dotnet = {
     enable = true;
@@ -21,6 +21,7 @@ in
   packages = [
     pkgs.gnumake
     pkgs.coreutils
+    pkgs.xdg-user-dirs
   ]
   ++ lib.optionals (hasGodot && pkgs.stdenv.hostPlatform.isLinux) [
     pkgs.xvfb-run

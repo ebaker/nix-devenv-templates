@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 <!-- One or two sentences: what it does and who it is for. -->
 
-Python 3.12 with a venv managed by devenv (uv + pip).
+Python 3.15 with a venv managed by devenv (uv + pip).
 
 ## Environment
 

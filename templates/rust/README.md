@@ -9,7 +9,7 @@ direnv allow   # or: devenv shell
 make           # lists the targets
 ```
 
-First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
+First run creates `devenv.lock`; commit it so everyone gets the same versions. The template includes `Cargo.lock` for its binary crate; keep it committed when adding or updating dependencies. Without direnv or make, `devenv shell` and the underlying commands work the same.
 
 ## Without Nix
 

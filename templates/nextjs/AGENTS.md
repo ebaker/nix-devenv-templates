@@ -29,7 +29,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 ## Environment
 
 - A fresh copy of this template is not a project yet: run `make bootstrap` once (it scaffolds with create-next-app). After that, ignore this note.
-- Without Nix: `docker compose up --build` runs the app on http://localhost:3000 with Postgres.
+- Without Nix: `docker compose up --build` runs the app on http://localhost:3000 with Postgres. Use Node 26 LTS and pnpm for development; the generated `pnpm-lock.yaml` records the scaffold dependency resolution.
 - With Nix: the toolchain comes from [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`. Docker itself is not provided by Nix.
 - `make` lists the targets. They call `pnpm run` scripts from `package.json` or `docker compose`, which work without make.
 
@@ -46,7 +46,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 ## Conventions
 
 - Route handlers live in `app/api/`, database code in `lib/db.ts`, pure logic in `lib/` with a `.test.ts` beside it (tests import with the `.ts` extension and need no database).
-- Database code is in `lib/db.ts`; the schema lives only in `migrations/`. Tests that need the database go in `tests/` (`*.test.ts`), unit tests beside the code in `lib/`.
+- Database code is in `lib/db.ts`; the schema lives only in `migrations/`. Postgres 18+ stores its cluster under `/var/lib/postgresql`; major-version upgrades need a backup and the documented migration process, not just an image-tag change. Tests that need the database go in `tests/` (`*.test.ts`), unit tests beside the code in `lib/`.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works; for API or database changes also run `make test-db` and `make up && make smoke`. Git hooks (devenv `git-hooks`) format and lint on commit.
 

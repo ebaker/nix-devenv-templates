@@ -98,6 +98,7 @@ try {
   pkg.devDependencies = Object.fromEntries(
     Object.entries(pkg.devDependencies).filter(([name]) => keep.has(name)),
   );
+  pkg.devDependencies.typescript = "7.1.2";
   pkg.name = "my-project";
   pkg.packageManager = `pnpm@${read("pnpm", ["--version"])}`;
   pkg.scripts = {

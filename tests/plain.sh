@@ -13,8 +13,8 @@ fi
 
 case "$t" in
   compose) pkgs=(docker docker-compose curl python3) ;;
-  python) pkgs=(python312 ruff ty python312Packages.pytest) ;;
-  typescript | nextjs) pkgs=(nodejs_22 pnpm git) ;;
+  python) pkgs=(python315 ruff ty python315Packages.pytest) ;;
+  typescript | nextjs) pkgs=(nodejs_26 pnpm git) ;;
   rust) pkgs=(cargo rustc clippy rustfmt) ;;
   *) echo "no plain test for: $t" >&2; exit 2 ;;
 esac

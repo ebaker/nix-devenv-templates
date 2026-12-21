@@ -9,7 +9,7 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 ## Environment
 
 - A fresh copy of this template is not a project yet: run `make bootstrap` once. It scaffolds with current `create-vite` and installs dependencies.
-- Without Nix, use Node 22 and pnpm.
+- Without Nix, use Node 26 LTS and pnpm.
 - The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
 - `make` lists the targets. They call `pnpm run` scripts from `package.json`, which work without make.
 

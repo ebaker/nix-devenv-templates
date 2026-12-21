@@ -27,6 +27,7 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
             - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
             - `nix flake init -t github:ebaker/nix-devenv-templates#secrets`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#playwright`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
@@ -84,6 +85,17 @@
           '';
           description = "SOPS + age encrypted application secrets injected per command";
         };
+        playwright = {
+          path = ./templates/playwright;
+          welcomeText = ''
+            Add a pinned Playwright Test project and direct browser automation example to an existing devenv project.
+
+            - Read `PLAYWRIGHT.md` and import `devenv.playwright.nix`
+            - Run `npm --prefix .playwright install`
+            - Run tests with `npm --prefix .playwright test`
+          '';
+          description = "Playwright Test and browser automation add-on for existing projects";
+        };
         nextjs = {
           path = ./templates/nextjs;
           welcomeText = ''
@@ -99,7 +111,7 @@
         python = {
           path = ./templates/python;
           welcomeText = ''
-            Python 3.12 venv with pip, uv, ruff and pytest.
+            Python 3.15 venv with pip, uv, ruff and pytest.
 
             - `direnv allow` (or `devenv shell`)
             - `make` lists the targets
@@ -110,24 +122,24 @@
         godot-dotnet = {
           path = ./templates/godot-dotnet;
           welcomeText = ''
-            Godot 4.7 Mono and .NET 10, with a hello-world project and Windows, Linux and macOS export presets.
+            Godot 4.8 Mono and .NET 10, with a hello-world project and Windows, Linux and macOS export presets.
 
             - `direnv allow` (or `devenv shell`)
             - `make` lists the targets: `import`, `build`, `lint`, `export`
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Godot 4.7 (Mono) with .NET 10 SDK, export templates, headless import/export";
+          description = "Godot 4.8 (Mono) with .NET 10 SDK, export templates, headless import/export";
         };
         typescript = {
           path = ./templates/typescript;
           welcomeText = ''
-            Node 22, pnpm and TypeScript.
+            Node 26 LTS, pnpm and TypeScript.
 
             - `direnv allow` (or `devenv shell`)
             - `make` lists the targets
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Node 22 + pnpm + TypeScript";
+          description = "Node 26 LTS + pnpm + TypeScript";
         };
         typescript-vite = {
           path = ./templates/typescript-vite;
@@ -139,7 +151,7 @@
             - `make dev` starts the Vite server on :5173
             - commit everything, including `devenv.lock` and `pnpm-lock.yaml`
           '';
-          description = "React + TypeScript + Vite with Biome and node tests";
+          description = "React + TypeScript + Vite with Biome and Vitest";
         };
         rust = {
           path = ./templates/rust;

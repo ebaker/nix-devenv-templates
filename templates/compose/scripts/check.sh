@@ -47,7 +47,7 @@ config = json.loads(os.environ["CONFIG_JSON"])
 expected_port = os.environ["EXPECTED_PORT"]
 assert set(config["services"]) == {"web"}, config["services"].keys()
 web = config["services"]["web"]
-assert web["image"] == "busybox:1.37.0", web["image"]
+assert web["image"] == "busybox:1.38.0", web["image"]
 assert web["user"] == "65534:65534", web["user"]
 assert web["read_only"] is True
 assert "no-new-privileges:true" in web["security_opt"]

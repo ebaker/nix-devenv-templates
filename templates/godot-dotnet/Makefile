@@ -36,3 +36,4 @@ ci: ## What CI runs: format check, build, asset import
 
 clean: ## Remove build output
 	rm -rf build bin obj
+	rm -f Main.cs.uid

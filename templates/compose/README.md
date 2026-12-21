@@ -4,7 +4,7 @@ A small, language-neutral Docker Compose starter for adapting an existing contai
 
 ## Start and stop
 
-Requires Docker Compose v2.17 or later and Python 3 for `make check`. The runtime test uses `up --wait --wait-timeout`; configuration checks use `config --format json`. Without Nix, install Docker Compose v2, Python 3, curl, and make.
+Requires Docker Compose v2.20 or later and Python 3 for `make check`. The runtime test uses `up --wait --wait-timeout`; configuration checks use `config --format json`. Without Nix, install Docker Compose v2, Python 3, curl, and make.
 
 With Docker Compose alone:
 
@@ -25,7 +25,7 @@ On Windows with WSL 2 and Docker Desktop, enable the WSL 2 engine and [WSL integ
 
 Copy `.env.example` to `.env` and set `HTTP_PORT`. Compose reads `.env` for interpolation. `.env` is ignored by Git. Never put credentials in `.env.example`; use a deployment secret manager or protected environment-specific secret files for real secrets, and restrict access to them.
 
-The image uses the version tag `busybox:1.37.0`. A version tag makes updates readable but can be repointed upstream; use an immutable `busybox@sha256:…` digest when you need byte-for-byte image identity. Update it deliberately in `compose.yaml`, inspect upstream release notes, then run `make pull`, `make check`, and `make test`. The default port is bound to `127.0.0.1`, so it is not reachable from other hosts. If a reverse proxy needs access, configure a deliberate private network and firewall policy rather than binding publicly by default.
+The image uses the version tag `busybox:1.38.0`. A version tag makes updates readable but can be repointed upstream; use an immutable `busybox@sha256:…` digest when you need byte-for-byte image identity. Update it deliberately in `compose.yaml`, inspect upstream release notes, then run `make pull`, `make check`, and `make test`. The default port is bound to `127.0.0.1`, so it is not reachable from other hosts. If a reverse proxy needs access, configure a deliberate private network and firewall policy rather than binding publicly by default.
 
 ## Checks and adapting
 

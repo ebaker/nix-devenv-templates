@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 <!-- One or two sentences: what the game is. -->
 
-A Godot 4.7 C# (.NET 10) project.
+A Godot 4.8 C# (.NET 10) project.
 
 ## Environment
 
@@ -26,6 +26,7 @@ A Godot 4.7 C# (.NET 10) project.
 
 - Run Godot through the `godot` command in the dev shell, not a system install: it uses the unwrapped nixpkgs editor and the .NET 10 SDK.
 - Exports are judged by output files and `ERROR:` lines, not Godot's exit code (it can crash on shutdown under software rendering).
+- `xdg-user-dirs` is included because Godot invokes `xdg-user-dir` during headless project import. Keep it available in the development shell.
 - Keep `Godot.NET.Sdk` in `Game.csproj` equal to the Godot version in the dev shell.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.

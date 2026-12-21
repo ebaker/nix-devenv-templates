@@ -25,6 +25,7 @@ A Rust binary crate using the toolchain from nixpkgs.
 ## Conventions
 
 - Aliases live in `.cargo/config.toml`. Keep clippy clean; no `unwrap()` outside tests without a reason.
+- Commit `Cargo.lock` with dependency changes; this is an application crate.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
 

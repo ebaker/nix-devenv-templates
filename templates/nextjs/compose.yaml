@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17
+    image: postgres:18.7
     environment:
       POSTGRES_DB: app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres} # a dev default; set a real one when deploying
@@ -8,7 +8,7 @@ services:
     ports:
       - "127.0.0.1:5432:5432" # localhost only: do not expose the database to the network
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - db-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d app"]
       interval: 2s

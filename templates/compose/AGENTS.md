@@ -6,7 +6,7 @@ A language-neutral Docker Compose deployment template for an existing containeri
 
 ## Environment and commands
 
-Docker Compose v2.17 or later is required. Nix/devenv is optional and supplies the CLI for development. Use `make DEVENV=0 <target>` to bypass devenv. Run `make check` for daemon-free JSON configuration validation, `make test` for an isolated runtime smoke test where Docker is available, and `REQUIRE_DOCKER=1 make test-runtime` when runtime coverage is mandatory.
+Docker Compose v2.20 or later is required. Nix/devenv is optional and supplies the CLI for development. Use `make DEVENV=0 <target>` to bypass devenv. Run `make check` for daemon-free JSON configuration validation, `make test` for an isolated runtime smoke test where Docker is available, and `REQUIRE_DOCKER=1 make test-runtime` when runtime coverage is mandatory.
 
 ## Conventions
 

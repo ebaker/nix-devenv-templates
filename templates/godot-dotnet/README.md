@@ -1,6 +1,6 @@
 # Godot (C#)
 
-A Godot 4.7 Mono project on .NET 10, managed by [devenv](https://devenv.sh). Runs on Linux and Apple Silicon macs; on Windows use WSL2.
+A Godot 4.8 Mono project on .NET 10, managed by [devenv](https://devenv.sh). It targets Linux and Apple Silicon macOS; on Windows use WSL2.
 
 ## Quickstart
 
@@ -15,19 +15,19 @@ First run creates `devenv.lock`; commit it so everyone gets the same versions. W
 
 Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
 
-Install the .NET 10 SDK and Godot 4.7 Mono (set `GODOT_BIN` if it is not `godot` on your `PATH`) plus the matching export templates from the Godot editor. `make import`, `make build`, `make lint` and `make export` then work; they call `scripts/*.sh`, which need nothing from Nix.
+Install the .NET 10 SDK and Godot 4.8 Mono (set `GODOT_BIN` if it is not `godot` on your `PATH`) plus the matching export templates from the Godot editor. `make import`, `make build`, `make lint` and `make export` then work; they call `scripts/*.sh`, which need nothing from Nix.
 
 ## Included
 
 | | |
 |---|---|
-| Godot 4.7 Mono | the nixpkgs build; `godot` in the shell runs the unwrapped editor (`$GODOT_BIN`) with the .NET 10 SDK, because nixpkgs' wrapper puts .NET 8 first on `PATH` |
+| Godot 4.8 Mono | the nixpkgs build; `godot` in the shell runs the unwrapped editor (`$GODOT_BIN`) with the .NET 10 SDK, because nixpkgs' wrapper puts .NET 8 first on `PATH` |
 | Export templates | from nixpkgs, linked where Godot looks. Presets: Windows Desktop, Linux, macOS |
 | `dotnet format` | `make lint`, `make fmt` for C# |
 
 Common targets: `make import` (assets, needed on a fresh checkout), `make build`, `make export PRESET="Windows Desktop" OUT=build/Game.exe`, `make editor`. On Linux, `godot-xvfb` runs Godot with a virtual display.
 
-`make ci` runs the format check, build and asset import.
+`make ci` runs the format check, build and asset import. The development shell includes `xdg-user-dirs`, which Godot calls through `xdg-user-dir` during headless import.
 
 ## Notes
 

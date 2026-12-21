@@ -27,16 +27,16 @@ First run creates `devenv.lock`; commit it so everyone gets the same versions. D
 
 Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
 
-Install Node 22 and pnpm for development, and Docker for the database. `pnpm install`, then `make dev`, `make ci` and the rest work with the tools on your `PATH`; Biome and TypeScript are npm dev dependencies. The "Run it" path above needs only Docker.
+Install Node 26 LTS and pnpm for development, and Docker for the database. `pnpm install`, then `make dev`, `make ci` and the rest work with the tools on your `PATH`; Biome and TypeScript are npm dev dependencies. The "Run it" path above needs only Docker.
 
 ## Included
 
 | | |
 |---|---|
 | Next.js 16, React 19 | App Router; route handlers in `app/api/`; standalone build for Docker |
-| Postgres 17 | `compose.yaml` with a healthcheck, bound to localhost; plain `pg` client in `lib/db.ts` |
+| Postgres 18.7 | `compose.yaml` with a healthcheck, bound to localhost and mounted at `/var/lib/postgresql` as required by the 18+ image layout; plain `pg` client in `lib/db.ts` |
 | Migrations | SQL files in `migrations/` run by `node-pg-migrate`; compose applies them in a `migrate` job before the app starts; `make migrate` runs them locally |
-| TypeScript 5 | strict, as `create-next-app` sets it up; `make typecheck` |
+| TypeScript | strict, as `create-next-app` sets it up; `make typecheck` |
 | Biome | lint, format and sorted imports, with the `next` and `react` rule domains (the config `create-next-app --biome` ships); `make lint`, `make fmt`. It is an npm dev dependency, so `pnpm lint` works without Nix |
 | `node --test` | unit tests for the pure logic in `lib/` (`make test`, no database) and integration tests against real Postgres in `tests/` (`make test-db`) |
 | Docker | multi-stage `Dockerfile` (non-root runtime); `make up`, `make down`, `make logs`, `make smoke` |
@@ -56,4 +56,4 @@ Install Node 22 and pnpm for development, and Docker for the database. `pnpm ins
 
 ## Make it yours
 
-Replace the notes example, edit `AGENTS.md`, and delete this section. The compose file's database password is a development default: set `POSTGRES_PASSWORD` when you deploy. Add schema changes as new files in `migrations/`; do not edit ones that have run. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo.
+Replace the notes example, edit `AGENTS.md`, and delete this section. The compose file's database password is a development default: set `POSTGRES_PASSWORD` when you deploy. Add schema changes as new files in `migrations/`; do not edit ones that have run. The Postgres 18 image uses a new data directory layout; existing projects upgrading from Postgres 17 must back up the database and follow the official major-version migration process instead of changing the image tag while reusing the old volume. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo.

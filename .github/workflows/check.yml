@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [base, nix, python, typescript, nextjs, rust, godot-dotnet, secrets]
+        template: [base, nix, python, typescript, nextjs, rust, godot-dotnet, secrets, playwright]
         exclude:
           # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
           - os: macos-latest
@@ -42,6 +42,9 @@ jobs:
           # Keep the secrets hook integration test to one platform job.
           - os: macos-latest
             template: secrets
+          # The Nix-packaged Chromium add-on is exercised on Linux only.
+          - os: macos-latest
+            template: playwright
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

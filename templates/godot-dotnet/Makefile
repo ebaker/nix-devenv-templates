@@ -3,24 +3,28 @@
 
 # Inside a devenv shell (or without devenv installed), commands run directly, using the tools on your PATH.
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
-SLN    ?= Game.sln
 PRESET ?= Windows Desktop
 OUT    ?= build/game.exe
 
 .DEFAULT_GOAL := help
-.PHONY: help build lint fmt import export editor ci clean
+.PHONY: help build test lint fmt import export editor ci clean
+
+DOTNET := sh scripts/dotnet.sh
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 build: ## dotnet build, warnings as errors
-	$(RUN) dotnet build -warnaserror
+	$(RUN) $(DOTNET) build -warnaserror
 
-lint: ## Check C# formatting (dotnet format)
-	$(RUN) dotnet format $(SLN) --verify-no-changes
+test: ## Run the 2dog xUnit tests against the embedded Godot engine
+	$(RUN) $(DOTNET) test --project Game.xunit
 
-fmt: ## Format C# (dotnet format)
-	$(RUN) dotnet format $(SLN)
+lint: ## Check project C# formatting (dotnet format)
+	$(RUN) $(DOTNET) format Game.slnx --verify-no-changes --include Main.cs Game.xunit/MainSceneTests.cs
+
+fmt: ## Format project C# (dotnet format)
+	$(RUN) $(DOTNET) format Game.slnx --include Main.cs Game.xunit/MainSceneTests.cs
 
 import: ## Import assets into .godot/ (fresh checkout)
 	$(RUN) sh scripts/godot-import.sh
@@ -29,11 +33,10 @@ export: ## Export a preset (PRESET="Windows Desktop" OUT=build/game.exe)
 	$(RUN) sh scripts/godot-export.sh "$(PRESET)" "$(OUT)"
 
 editor: ## Open the Godot editor
-	$(RUN) sh -c 'exec "$${GODOT_BIN:-godot}" --editor --path .'
+	$(RUN) sh scripts/godot.sh --editor --path .
 
-ci: ## What CI runs: format check, build, asset import
-	$(RUN) sh -c 'dotnet format $(SLN) --verify-no-changes && dotnet build -warnaserror && sh scripts/godot-import.sh'
+ci: ## What CI runs: format check, build, asset import, tests
+	$(RUN) sh -c 'sh scripts/dotnet.sh format Game.slnx --verify-no-changes --include Main.cs Game.xunit/MainSceneTests.cs && sh scripts/dotnet.sh build -warnaserror && sh scripts/godot-import.sh && sh scripts/dotnet.sh test --project Game.xunit'
 
 clean: ## Remove build output
-	rm -rf build bin obj
-	rm -f Main.cs.uid
+	rm -rf build bin obj Game.xunit/bin Game.xunit/obj .godot .mono TestResults

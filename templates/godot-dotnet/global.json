@@ -1,0 +1,10 @@
+{
+  "$comment": "Microsoft.Testing.Platform powers dotnet test for the 2dog xUnit host.",
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  }
+}

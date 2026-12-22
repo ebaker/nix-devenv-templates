@@ -1,0 +1,11 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Game.csproj">
+    <BuildType Project="Debug" />
+  </Project>
+  <Project Path="Game.xunit/Game.xunit.csproj" />
+</Solution>

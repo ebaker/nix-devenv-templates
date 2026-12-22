@@ -1,6 +1,15 @@
-<Project Sdk="Godot.NET.Sdk/4.8.0">
+<Project Sdk="Godot.NET.Sdk/4.7.2">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Game.xunit/**/*.cs" />
+    <PackageReference Include="2dog.godotsharp" Version="$(TwoDogVersion)" />
+    <PackageReference Include="2dog.godotsharp.editor" Version="$(TwoDogVersion)" Condition="'$(Configuration)' == 'Debug' Or '$(Configuration)' == 'Editor'" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Game.xunit/**</DefaultItemExcludes>
   </PropertyGroup>
 </Project>

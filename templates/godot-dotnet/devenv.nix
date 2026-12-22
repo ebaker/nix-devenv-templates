@@ -1,7 +1,7 @@
 { pkgs, lib, ... }:
 
 let
-  godot = pkgs.godot_4_8-mono;
+  godot = pkgs.godot_4_7-mono;
   # Linux and Apple Silicon. On other platforms (Intel mac) only the .NET SDK is provided.
   hasGodot = lib.meta.availableOn pkgs.stdenv.hostPlatform godot;
   dataHome =
@@ -11,8 +11,7 @@ let
       "\${XDG_DATA_HOME:-$HOME/.local/share}/godot";
 in
 {
-  # Godot 4.8 projects target net10.0. nixpkgs' Godot wrapper puts a .NET 8 SDK first on PATH,
-  # so run the unwrapped editor (see GODOT_BIN below) with the SDK from here.
+  # Godot 4.7.2 and 2dog's xUnit host target .NET 10.
   languages.dotnet = {
     enable = true;
     package = pkgs.dotnet-sdk_10;
@@ -24,6 +23,8 @@ in
     pkgs.xdg-user-dirs
   ]
   ++ lib.optionals (hasGodot && pkgs.stdenv.hostPlatform.isLinux) [
+    pkgs.bubblewrap
+    pkgs.fontconfig
     pkgs.xvfb-run
     pkgs.mesa
     pkgs.libglvnd
@@ -35,32 +36,51 @@ in
     dotnet-format = {
       enable = true;
       name = "dotnet format";
-      entry = "dotnet format Game.sln --verify-no-changes";
+      entry = "make lint";
       files = "\\.cs$";
       pass_filenames = false;
     };
   };
 
-  env.DOTNET_CLI_TELEMETRY_OPTOUT = "1";
-  env.DOTNET_NOLOGO = "1";
+  env = {
+    DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+    DOTNET_NOLOGO = "1";
+  }
+  // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    # 2dog loads fontconfig dynamically in its embedded Godot engine.
+    LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.fontconfig.lib ];
+  };
 
   enterShell = ''
     # devenv leaves TMPDIR empty on macOS, which breaks NuGet ("NuGet-Migrations ... ENOENT")
     export TMPDIR="''${TMPDIR:-/tmp}"
   ''
   + lib.optionalString hasGodot ''
-    # Unwrapped editor binary (name differs per OS and arch)
-    export GODOT_BIN="$(echo ${godot.unwrapped}/libexec/godot.*.editor.*.mono)"
+    # nixpkgs names the unwrapped Mono editor godot.<arch>.editor.<version>.mono.
+    # Keep the glob to handle architecture/version changes, but fail clearly if nixpkgs changes the convention.
+    GODOT_BIN=""
+    for candidate in ${godot.unwrapped}/libexec/godot.*.editor.*.mono; do
+      if [ -x "$candidate" ]; then
+        GODOT_BIN="$candidate"
+        break
+      fi
+    done
+    if [ -z "$GODOT_BIN" ]; then
+      echo "Could not find executable Godot Mono editor under ${godot.unwrapped}/libexec (expected godot.*.editor.*.mono)" >&2
+      return 1
+    fi
+    export GODOT_BIN
 
     # Export templates (Windows, Linux, macOS, Mono) come from nixpkgs; link them where Godot looks.
     tpl="${godot.export-templates-bin}/share/godot/export_templates"
     ver="$(ls "$tpl")"
     mkdir -p "${dataHome}/export_templates"
-    # A real folder (templates installed from the editor) would make ln create the link inside it
+    # Preserve templates installed by the user from the editor; never remove their files.
     if [ -d "${dataHome}/export_templates/$ver" ] && [ ! -L "${dataHome}/export_templates/$ver" ]; then
-      rm -rf "${dataHome}/export_templates/$ver"
+      echo "Keeping existing export templates at ${dataHome}/export_templates/$ver" >&2
+    else
+      ln -sfn "$tpl/$ver" "${dataHome}/export_templates/$ver"
     fi
-    ln -sfn "$tpl/$ver" "${dataHome}/export_templates/$ver"
 
     # WSL: the GPU pass-through can crash Godot (and the VM). Render in software with OpenGL instead.
     if [ -e /dev/dxg ]; then

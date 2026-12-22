@@ -1,9 +1,10 @@
 #!/usr/bin/env sh
-# Runs Godot: $GODOT_BIN (set by the devenv shell), or `godot` from your PATH.
-# Uses `timeout` when it exists, because a failed .NET load makes Godot hang silently.
+# Runs Godot in the WSL mount namespace when Docker Desktop exposes its large mount list.
+# Uses `timeout` when available, because a failed .NET load can hang silently.
 set -eu
+dir="$(dirname "$0")"
 bin="${GODOT_BIN:-godot}"
 if command -v timeout >/dev/null 2>&1; then
-  exec timeout "${GODOT_TIMEOUT:-600}" "$bin" "$@"
+  exec bash "$dir/wsl-mount-namespace.sh" timeout "${GODOT_TIMEOUT:-600}" "$bin" "$@"
 fi
-exec "$bin" "$@"
+exec bash "$dir/wsl-mount-namespace.sh" "$bin" "$@"

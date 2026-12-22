@@ -122,13 +122,14 @@
         godot-dotnet = {
           path = ./templates/godot-dotnet;
           welcomeText = ''
-            Godot 4.8 Mono and .NET 10, with a hello-world project and Windows, Linux and macOS export presets.
+            Godot 4.7.2 Mono and .NET 10, 2dog xUnit tests, and Windows, Linux and macOS export presets.
 
             - `direnv allow` (or `devenv shell`)
-            - `make` lists the targets: `import`, `build`, `lint`, `export`
+            - `make` lists the targets: `import`, `build`, `test`, `lint`, `export`
+            - `make ci` checks formatting, builds, imports assets and runs tests
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Godot 4.8 (Mono) with .NET 10 SDK, export templates, headless import/export";
+          description = "Godot 4.7.2 (Mono) with .NET 10 SDK, 2dog xUnit, export templates, headless import/export";
         };
         typescript = {
           path = ./templates/typescript;

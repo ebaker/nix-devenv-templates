@@ -13,9 +13,19 @@ if [[ "$t" == playwright ]]; then
   exec "$root/tests/playwright.sh" test
 fi
 tmp="$(mktemp -d)"
+tmp_home=""
 nextjs_project="template-test-nextjs-$$"
 nextjs_started=0
 docker_context="${DOCKER_TEST_CONTEXT:-default}"
+devenv_prefix=()
+if [[ "$t" == godot-dotnet ]]; then
+  tmp_home="$(mktemp -d)"
+  mkdir -p "$tmp_home/.config" "$tmp_home/.local/share"
+  devenv_prefix=(env "HOME=$tmp_home" "XDG_CONFIG_HOME=$tmp_home/.config" "XDG_DATA_HOME=$tmp_home/.local/share")
+  # Godot export rewrites packages.lock.json for the selected export RID/configuration.
+  # Preserve the scaffold's committed default development lockfile for the final cleanliness check.
+  cp "$root/templates/godot-dotnet/packages.lock.json" "$tmp_home/packages.lock.json.initial"
+fi
 commit_if_changed() {
   git add -A
   if ! git diff --cached --quiet; then
@@ -33,6 +43,9 @@ cleanup() {
       down --volumes --remove-orphans >/dev/null 2>&1 || true
   fi
   rm -rf "$tmp"
+  if [[ -n "$tmp_home" ]]; then
+    rm -rf "$tmp_home"
+  fi
   exit "$status"
 }
 trap cleanup EXIT
@@ -74,7 +87,7 @@ case "$t" in
 esac
 
 echo "== $t: make $steps"
-"${devenv[@]}" shell -- make $steps
+"${devenv_prefix[@]}" "${devenv[@]}" shell -- make $steps
 
 if [[ "$t" == nextjs ]]; then
   if [[ "${SKIP_DOCKER:-0}" == 1 ]]; then
@@ -109,16 +122,19 @@ if [[ "$t" == godot-dotnet ]]; then
     preset="${pair%%:*}"
     out="${pair#*:}"
     echo "== export $preset"
-    "${devenv[@]}" shell -- make export PRESET="$preset" OUT="$out"
+    "${devenv_prefix[@]}" "${devenv[@]}" shell -- make export PRESET="$preset" OUT="$out"
     [[ -f "$tmp/$out" ]] || { echo "missing $out" >&2; exit 1; }
   done
+  # Restore the exact scaffold lockfile; a second restore could change its graph
+  # when NuGet or SDK behavior changes.
+  cp "$tmp_home/packages.lock.json.initial" packages.lock.json
 fi
 
 if [[ "$t" == compose || "$t" == nextjs ]]; then
   echo "== skipping generic clean; test cleanup is scoped to its disposable project"
 else
   echo "== make clean"
-  "${devenv[@]}" shell -- make clean
+  "${devenv_prefix[@]}" "${devenv[@]}" shell -- make clean
 fi
 
 if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then

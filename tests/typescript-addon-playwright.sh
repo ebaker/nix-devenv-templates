@@ -14,11 +14,11 @@ cd "$project"
 git init -q .
 nix flake init -t "$root#base" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$file" "$tmp/before/$file"; done
-nix flake init -t "$root#playwright" >/dev/null
+nix flake init -t "$root#typescript-addon-playwright" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$tmp/before/$file" "$file" || { echo "Playwright add-on changed existing $file" >&2; exit 1; }
 done
-for file in PLAYWRIGHT.md devenv.playwright.nix .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs; do
+for file in PLAYWRIGHT-TYPESCRIPT.md devenv.playwright.nix .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs; do
   [[ -s "$file" ]] || { echo "Playwright add-on did not write $file" >&2; exit 1; }
 done
 
@@ -34,7 +34,7 @@ if [[ "$mode" == check ]]; then
   echo "PASS Playwright add-on evaluation and overlay initialization"
   exit 0
 fi
-if [[ "$mode" != test ]]; then echo "usage: tests/playwright.sh [check|test]" >&2; exit 2; fi
+if [[ "$mode" != test ]]; then echo "usage: tests/typescript-addon-playwright.sh [check|test]" >&2; exit 2; fi
 
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline

@@ -27,11 +27,12 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
             - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
             - `nix flake init -t github:ebaker/nix-devenv-templates#secrets`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#playwright`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-addon-playwright`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#python-addon-playwright`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#nextjs`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-nextjs`
             - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
             - `nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet`
 
@@ -85,19 +86,30 @@
           '';
           description = "SOPS + age encrypted application secrets injected per command";
         };
-        playwright = {
-          path = ./templates/playwright;
+        typescript-addon-playwright = {
+          path = ./templates/typescript-addon-playwright;
           welcomeText = ''
             Add a pinned Playwright Test project and direct browser automation example to an existing devenv project.
 
-            - Read `PLAYWRIGHT.md` and import `devenv.playwright.nix`
+            - Read `PLAYWRIGHT-TYPESCRIPT.md` and import `devenv.playwright.nix`
             - Run `npm --prefix .playwright install`
             - Run tests with `npm --prefix .playwright test`
           '';
           description = "Playwright Test and browser automation add-on for existing projects";
         };
-        nextjs = {
-          path = ./templates/nextjs;
+        python-addon-playwright = {
+          path = ./templates/python-addon-playwright;
+          welcomeText = ''
+            Add pinned Python Playwright tests and browser automation to an existing project.
+
+            - Read `PLAYWRIGHT-PYTHON.md` and import `devenv.playwright-python.nix`
+            - Run `uv sync --locked --project .playwright-python`
+            - Run `uv run --locked --project .playwright-python pytest .playwright-python/tests`
+          '';
+          description = "Python Playwright tests and browser automation add-on";
+        };
+        typescript-nextjs = {
+          path = ./templates/typescript-nextjs;
           welcomeText = ''
             Next.js + Postgres, bootstrapped with the current create-next-app. It runs with plain Docker once bootstrapped.
 

@@ -1,0 +1,12 @@
+[project]
+name = "project-playwright-python"
+version = "0.1.0"
+requires-python = ">=3.13,<3.16"
+dependencies = ["playwright==1.64.1"]
+
+[dependency-groups]
+dev = ["pytest==9.1.1", "pytest-playwright==0.10.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--browser-channel=chromium"

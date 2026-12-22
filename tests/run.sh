@@ -9,8 +9,11 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ "$t" == secrets ]]; then
   exec "$root/tests/secrets.sh" test
 fi
-if [[ "$t" == playwright ]]; then
-  exec "$root/tests/playwright.sh" test
+if [[ "$t" == typescript-addon-playwright ]]; then
+  exec "$root/tests/typescript-addon-playwright.sh" test
+fi
+if [[ "$t" == python-addon-playwright ]]; then
+  exec "$root/tests/python-addon-playwright.sh" test
 fi
 tmp="$(mktemp -d)"
 tmp_home=""
@@ -35,7 +38,7 @@ commit_if_changed() {
 cleanup() {
   local status=$?
   trap - EXIT
-  if [[ "$t" == nextjs && "$nextjs_started" == 1 ]]; then
+if [[ "$t" == typescript-nextjs && "$nextjs_started" == 1 ]]; then
     DOCKER_CONTEXT="$docker_context" "${devenv[@]}" shell -- docker --context "$docker_context" compose \
       --project-directory "$tmp" \
       --file "$tmp/compose.yaml" \
@@ -57,7 +60,7 @@ git init -q .
 nix flake init -t "$root#$t" >/dev/null
   commit_if_changed baseline
 
-if [[ "$t" == nextjs || "$t" == typescript-vite ]]; then
+if [[ "$t" == typescript-nextjs || "$t" == typescript-vite ]]; then
   echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
   "${devenv[@]}" shell -- make bootstrap
   commit_if_changed bootstrapped
@@ -80,7 +83,7 @@ case "$t" in
   python) steps="fmt ci" ;;
   typescript) steps="install fmt ci" ;;
   typescript-vite) steps="install fmt ci" ;;
-  nextjs) steps="install fmt ci" ;;
+  typescript-nextjs) steps="install fmt ci" ;;
   rust) steps="fmt ci" ;;
   godot-dotnet) steps="fmt ci" ;;
   *) echo "unknown template: $t" >&2; exit 2 ;;
@@ -89,7 +92,7 @@ esac
 echo "== $t: make $steps"
 "${devenv_prefix[@]}" "${devenv[@]}" shell -- make $steps
 
-if [[ "$t" == nextjs ]]; then
+if [[ "$t" == typescript-nextjs ]]; then
   if [[ "${SKIP_DOCKER:-0}" == 1 ]]; then
     echo "== skipping optional Next.js Docker integration test (SKIP_DOCKER=1)"
   elif DOCKER_CONTEXT="$docker_context" "${devenv[@]}" shell -- docker --context "$docker_context" info >/dev/null 2>&1; then
@@ -130,7 +133,7 @@ if [[ "$t" == godot-dotnet ]]; then
   cp "$tmp_home/packages.lock.json.initial" packages.lock.json
 fi
 
-if [[ "$t" == compose || "$t" == nextjs ]]; then
+if [[ "$t" == compose || "$t" == typescript-nextjs ]]; then
   echo "== skipping generic clean; test cleanup is scoped to its disposable project"
 else
   echo "== make clean"

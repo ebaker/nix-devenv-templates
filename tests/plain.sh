@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Simulates a user without Nix: runs a template's `make ci` with the tools on PATH and no devenv.
 # The tools come from `nix shell` here, standing in for a system install (rustup, nvm, pipx, ...).
-# Usage: tests/plain.sh <compose|python|typescript|nextjs|rust>
+# Usage: tests/plain.sh <compose|python|typescript|typescript-nextjs|rust>
 set -euo pipefail
 t="${1:?usage: tests/plain.sh <template>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +14,7 @@ fi
 case "$t" in
   compose) pkgs=(docker docker-compose curl python3) ;;
   python) pkgs=(python315 ruff ty python315Packages.pytest) ;;
-  typescript | nextjs) pkgs=(nodejs_26 pnpm git) ;;
+  typescript | typescript-nextjs) pkgs=(nodejs_26 pnpm git) ;;
   rust) pkgs=(cargo rustc clippy rustfmt) ;;
   *) echo "no plain test for: $t" >&2; exit 2 ;;
 esac
@@ -31,7 +31,7 @@ nix flake init -t "$root#$t" >/dev/null
 export MACOSX_DEPLOYMENT_TARGET="${MACOSX_DEPLOYMENT_TARGET:-14.0}"
 
 steps='make ci'
-[[ "$t" == nextjs ]] && steps='make bootstrap && make ci'
+[[ "$t" == typescript-nextjs ]] && steps='make bootstrap && make ci'
 
 echo "== $t without Nix: $steps"
 nix shell "${args[@]}" -c bash -c "$steps"

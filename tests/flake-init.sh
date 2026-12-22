@@ -30,13 +30,13 @@ extra() { # name -> template-specific files (a case, not an associative array: m
     python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
     typescript) echo "package.json pnpm-lock.yaml tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
     typescript-vite) echo "scripts/bootstrap.mjs biome.json" ;;
-    nextjs) echo "scripts/bootstrap.mjs scripts/setup-env.mjs scripts/smoke.sh app/page.tsx app/add-note.tsx app/api/notes/route.ts lib/db.ts lib/notes.ts lib/notes.test.ts lib/notes-handlers.ts lib/notes-handlers.test.ts tests/db.test.ts migrations/1797638400000_create-notes.sql .env.example Dockerfile compose.yaml" ;;
+    typescript-nextjs) echo "scripts/bootstrap.mjs scripts/setup-env.mjs scripts/smoke.sh app/page.tsx app/add-note.tsx app/api/notes/route.ts lib/db.ts lib/notes.ts lib/notes.test.ts lib/notes-handlers.ts lib/notes-handlers.test.ts tests/db.test.ts migrations/1797638400000_create-notes.sql .env.example Dockerfile compose.yaml" ;;
     rust) echo "Cargo.toml Cargo.lock src/main.rs .cargo/config.toml" ;;
     godot-dotnet) echo "project.godot Game.csproj Game.slnx Main.cs Main.cs.uid Main.tscn Directory.Build.props Directory.Build.targets packages.lock.json global.json Game.xunit/.gdignore Game.xunit/.gitignore Game.xunit/Game.xunit.csproj Game.xunit/MainSceneTests.cs Game.xunit/packages.lock.json test_scenes/README.md scripts/dotnet.sh scripts/wsl-mount-namespace.sh scripts/godot.sh scripts/godot-import.sh scripts/godot-export.sh export_presets.cfg" ;;
   esac
 }
 
-for t in base nix compose python typescript typescript-vite nextjs rust godot-dotnet; do
+for t in base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
   # shellcheck disable=SC2086
@@ -59,15 +59,29 @@ for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
 done
 rm -rf "$snapshot" "$d"
 
+echo "== apply Python Playwright add-on to base"
+d="$(init base)"
+snapshot="$(mktemp -d)"
+for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
+(cd "$d" && nix flake init -t "$root#python-addon-playwright" >/dev/null 2>&1) || {
+  echo "  Python Playwright add-on init failed on base" >&2
+  fail=1
+}
+expect "$d" devenv.playwright-python.nix PLAYWRIGHT-PYTHON.md .playwright-python/pyproject.toml .playwright-python/uv.lock .playwright-python/automation.py .playwright-python/tests/test_example.py .playwright-python/.gitignore
+for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
+  cmp -s "$snapshot/$f" "$d/$f" || { echo "  Python Playwright add-on changed existing $f" >&2; fail=1; }
+done
+rm -rf "$snapshot" "$d"
+
 echo "== apply Playwright add-on to base"
 d="$(init base)"
 snapshot="$(mktemp -d)"
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
-(cd "$d" && nix flake init -t "$root#playwright" >/dev/null 2>&1) || {
+(cd "$d" && nix flake init -t "$root#typescript-addon-playwright" >/dev/null 2>&1) || {
   echo "  Playwright add-on init failed on base" >&2
   fail=1
 }
-expect "$d" devenv.playwright.nix PLAYWRIGHT.md .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs
+expect "$d" devenv.playwright.nix PLAYWRIGHT-TYPESCRIPT.md .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  Playwright add-on changed existing $f" >&2; fail=1; }
 done

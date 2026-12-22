@@ -51,7 +51,7 @@ Make targets enter devenv automatically when it is installed, so `direnv allow` 
 | `python` | Python 3.15, venv, pip, uv, ruff, ty and pytest |
 | `typescript` | Node 26 LTS, pnpm, TypeScript 7, Biome and `node --test` |
 | `typescript-vite` | React, TypeScript and Vite, scaffolded from current `create-vite` |
-| `nextjs` | Next.js and Postgres, scaffolded from current `create-next-app` |
+| `typescript-nextjs` | Next.js and Postgres, scaffolded from current `create-next-app` |
 | `rust` | Rust toolchain, clippy, rustfmt and rust-analyzer |
 | `godot-dotnet` | Godot 4.7.2 Mono, .NET 10, 2dog xUnit tests, and Windows, Linux and macOS export presets |
 
@@ -62,7 +62,8 @@ Make targets enter devenv automatically when it is installed, so `direnv allow` 
 Add-ons layer onto an existing devenv project and avoid replacing its main files.
 
 - `secrets`: SOPS and age secrets injected for individual commands. Initialize it with `nix flake init -t github:ebaker/nix-devenv-templates#secrets`, then follow `SECRETS.md` to import the module and merge its ignore rules.
-- `playwright`: Playwright Test and direct browser automation under `.playwright/`. Initialize with `nix flake init -t github:ebaker/nix-devenv-templates#playwright`, then import `devenv.playwright.nix` and follow `PLAYWRIGHT.md`.
+- `typescript-addon-playwright`: Playwright Test and direct browser automation under `.playwright/`. Initialize with `nix flake init -t github:ebaker/nix-devenv-templates#typescript-addon-playwright`, then import `devenv.playwright.nix` and follow `PLAYWRIGHT-TYPESCRIPT.md`.
+- `python-addon-playwright`: Python Playwright tests and direct automation under `.playwright-python/`. Initialize with `nix flake init -t github:ebaker/nix-devenv-templates#python-addon-playwright`, then import `devenv.playwright-python.nix` and follow `PLAYWRIGHT-PYTHON.md`.
 
 For a standalone browser automation project, start with `base` and add Playwright.
 
@@ -89,7 +90,7 @@ Compose runtime tests use isolated disposable projects. They run when Docker is 
 
 ## Notes
 
-- `nextjs` and `typescript-vite` scaffold from current upstream starters during `make bootstrap`. Weekly canary workflows test those bootstrap scripts against upstream changes.
+- `typescript-nextjs` and `typescript-vite` scaffold from current upstream starters during `make bootstrap`. Weekly canary workflows test those bootstrap scripts against upstream changes.
 - `godot-dotnet` uses Godot 4.7.2 Mono and .NET 10. On WSL, Bubblewrap hides Docker Desktop's large mount list from headless Godot and test processes. Apple Silicon may compile Godot locally if the binary cache has no matching build.
 - `nix` keeps NixOS modules and the VM test Linux-only. Home Manager checks use mocked option evaluation, not a complete Home Manager installation.
 - `compose` deploys with ordinary Docker Compose and does not require Nix or devenv at runtime. Its default port binding is localhost-only. Production ingress, secrets, backups and hardening remain deployment-specific.

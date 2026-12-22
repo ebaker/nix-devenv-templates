@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [base, nix, python, typescript, nextjs, rust, godot-dotnet, secrets, playwright]
+        template: [base, nix, python, typescript, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright]
         exclude:
           # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
           - os: macos-latest
@@ -44,7 +44,10 @@ jobs:
             template: secrets
           # The Nix-packaged Chromium add-on is exercised on Linux only.
           - os: macos-latest
-            template: playwright
+            template: typescript-addon-playwright
+          # Keep browser bundle integration tests to one platform job.
+          - os: macos-latest
+            template: python-addon-playwright
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -57,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: templates/nextjs
+        working-directory: templates/typescript-nextjs
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
@@ -85,7 +88,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [compose, python, typescript, nextjs, rust]
+        template: [compose, python, typescript, typescript-nextjs, rust]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

@@ -1,0 +1,33 @@
+{ lib, pkgs, ... }:
+
+let
+  pyproject = builtins.fromTOML (builtins.readFile ./.playwright-python/pyproject.toml);
+  playwrightDependency = builtins.head (
+    builtins.filter (dependency: lib.hasPrefix "playwright==" dependency) pyproject.project.dependencies
+  );
+  playwrightVersion = lib.removePrefix "playwright==" playwrightDependency;
+  browserVersion = pkgs.playwright-driver.version;
+  clientBrowserVersion = lib.versions.majorMinor playwrightVersion;
+  driverBrowserVersion = lib.versions.majorMinor browserVersion;
+in
+{
+  assertions = [
+    {
+      assertion = clientBrowserVersion == driverBrowserVersion;
+      message = "Python Playwright ${playwrightVersion} and Nix browser driver ${browserVersion} must have the same major/minor version.";
+    }
+  ];
+
+  packages = [
+    pkgs.uv
+  ]
+  ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.playwright-driver.browsers-chromium ];
+
+  # The Python client and browser driver must stay on the same major/minor.
+  # On macOS, install Chromium into Playwright's normal user cache instead.
+  env = lib.mkIf pkgs.stdenv.isLinux {
+    PLAYWRIGHT_BROWSERS_PATH = "${pkgs.playwright-driver.browsers-chromium}";
+    # uv installs greenlet wheels outside Nix, so expose their C++ runtime.
+    LD_LIBRARY_PATH = lib.makeLibraryPath [ pkgs.stdenv.cc.cc.lib ];
+  };
+}

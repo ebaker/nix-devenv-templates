@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Godot 4.7.x repeatedly scans /etc/mtab during import. On WSL, Docker Desktop
-# can expose hundreds of mounts there and stall the editor. Give only this
-# process tree a small mount namespace; keep the host and its mounts unchanged.
+# Godot's Linux drive enumeration repeatedly scans /etc/mtab. Docker Desktop
+# can expose hundreds of bind mounts to WSL, stalling Godot during import.
+# Give only affected processes a small mount namespace; leave host mounts alone.
 set -euo pipefail
 
 needs_private_mounts=false
-if [[ -e /dev/dxg ]] || { [[ -r /proc/self/mountinfo ]] && grep -q '/mnt/wsl/docker-desktop-bind-mounts/' /proc/self/mountinfo; }; then
+if [[ -r /proc/self/mountinfo ]] && grep -q '/mnt/wsl/docker-desktop-bind-mounts/' /proc/self/mountinfo; then
   needs_private_mounts=true
 fi
 
@@ -69,6 +69,10 @@ args=(
   --ro-bind /etc/nsswitch.conf /etc/nsswitch.conf
   --ro-bind /etc/os-release /etc/os-release
   --symlink /proc/self/mounts /etc/mtab
+  --dir /run
+  # NixOS publishes active Mesa/OpenGL drivers here. Expose only this path so
+  # WSLg can create graphics contexts without inheriting all of /run.
+  --ro-bind-try /run/opengl-driver /run/opengl-driver
   --dir /etc/ssl
   --ro-bind /etc/ssl/certs /etc/ssl/certs
   --dir /home

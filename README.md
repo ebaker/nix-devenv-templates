@@ -53,7 +53,7 @@ Make targets enter devenv automatically when it is installed, so `direnv allow` 
 | `typescript-vite` | React, TypeScript and Vite, scaffolded from current `create-vite` |
 | `typescript-nextjs` | Next.js and Postgres, scaffolded from current `create-next-app` |
 | `rust` | Rust toolchain, clippy, rustfmt and rust-analyzer |
-| `godot-dotnet` | Godot 4.7.2 Mono, .NET 10, 2dog xUnit tests, and Windows, Linux and macOS export presets |
+| `godot-dotnet` | Godot 4.8 Mono, .NET 10, 2dog xUnit tests, and Windows, Linux and macOS export presets |
 
 `nix flake init -t github:ebaker/nix-devenv-templates` lists the available templates. A local checkout works too: `nix flake init -t ~/r/nix-devenv-templates#python`.
 
@@ -91,7 +91,7 @@ Compose runtime tests use isolated disposable projects. They run when Docker is 
 ## Notes
 
 - `typescript-nextjs` and `typescript-vite` scaffold from current upstream starters during `make bootstrap`. Weekly canary workflows test those bootstrap scripts against upstream changes.
-- `godot-dotnet` uses Godot 4.7.2 Mono and .NET 10. On WSL, Bubblewrap hides Docker Desktop's large mount list from headless Godot and test processes. Apple Silicon may compile Godot locally if the binary cache has no matching build.
+- `godot-dotnet` uses Godot 4.8 Mono and .NET 10. On WSL, Bubblewrap hides Docker Desktop's large mount list from Godot and test processes. Apple Silicon may compile Godot locally if the binary cache has no matching build.
 - `nix` keeps NixOS modules and the VM test Linux-only. Home Manager checks use mocked option evaluation, not a complete Home Manager installation.
 - `compose` deploys with ordinary Docker Compose and does not require Nix or devenv at runtime. Its default port binding is localhost-only. Production ingress, secrets, backups and hardening remain deployment-specific.
 - Forgejo or another CI provider can run the same `make ci` target; provider workflows should stay thin.

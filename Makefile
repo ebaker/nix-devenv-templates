@@ -37,7 +37,7 @@ init-test: ## nix flake init each template and check the files (git add new file
 test: ## Run one template's real workflow: make test T=python
 	DEVENV="$(DEVENV)" tests/run.sh $(T)
 
-test-plain: ## Run a template's `make ci` without devenv, as a non-Nix user would: make test-plain T=rust
+test-plain: ## Run a template's `make ci` without devenv, with Nix-provided tools: make test-plain T=rust
 	tests/plain.sh $(T)
 
 test-all: ## Run every template's workflow

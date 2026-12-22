@@ -84,7 +84,7 @@ These commands maintain and test this template repository:
 | `make init-test` | Initializes each template with `nix flake init` and checks its files |
 | `make test T=<name>` | Runs one template's workflow in a disposable project |
 | `make test-all` | Runs every standalone template and add-on test |
-| `make test-plain T=compose` | Runs a template's CI command without devenv |
+| `make test-plain T=compose` | Runs a template's CI command without devenv; Nix provides the tools to model a system install |
 
 Compose runtime tests use isolated disposable projects. They run when Docker is available and can be skipped with `SKIP_DOCKER=1`; CI jobs that require Docker should set `REQUIRE_DOCKER=1`. The NixOS VM test is optional: `RUN_NIXOS_VM=1 make test T=nix`.
 

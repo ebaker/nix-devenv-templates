@@ -16,7 +16,8 @@ A Godot 4.7.2 C# (.NET 10) project.
 ## Commands
 
 - Build: `make build`
-- Tests: `make test` (2dog xUnit host; runs against an embedded Godot engine)
+- Tests: `make test` (2dog xUnit host plus a headless Godot runtime smoke test)
+- Runtime smoke test only: `make test-runtime`
 - Import assets (fresh checkout): `make import`
 - Lint / format C#: `make lint` / `make fmt` (`dotnet format`)
 - Export: `make export PRESET="Windows Desktop" OUT=build/Game.exe` (presets: Windows Desktop, Linux, macOS)
@@ -29,6 +30,10 @@ A Godot 4.7.2 C# (.NET 10) project.
 - Exports are judged by output files and `ERROR:` lines, not Godot's exit code (it can crash on shutdown under software rendering).
 - `xdg-user-dirs` is included because Godot invokes `xdg-user-dir` during headless project import. Keep it available in the development shell.
 - Keep C# test code in `Game.xunit/`; `Game.csproj` excludes it and `Game.xunit/.gdignore` keeps Godot from importing the .NET test host. The host references `Game.csproj` and tests Godot APIs through 2dog's embedded Godot 4.7.2 engine. Put `.tscn` fixtures in the root `test_scenes/` directory; keep it visible to Godot.
+- When changing meaningful runtime behavior, add or extend a test at the level where it can fail. Prefer checking a real action and its outcome over checking only that a node or resource exists. Use `tests/runtime_smoke.gd` for a short headless scene flow and `Game.xunit/` for isolated logic or Godot API tests.
+- Keep runtime tests deterministic and bounded. Use controlled setup where possible, avoid long waits and random outcomes, and give failures clear messages. The starter runtime smoke test only checks that the configured main scene loads and becomes ready; extend it when the project gains real gameplay, and do not treat startup coverage as gameplay coverage.
+- The runtime runner requires the `RUNTIME_SMOKE_PASS:` marker and fails if Godot prints `ERROR:`. Preserve those signals when changing the smoke test or runner; Godot's process exit code alone is not a reliable result.
+- Headless tests do not verify presentation, audio, or pacing. For changes in those areas, run the game interactively and report what was checked.
 - Run .NET commands through `make` or `sh scripts/dotnet.sh`. On WSL, that wrapper uses Bubblewrap to hide Docker Desktop's large bind-mount list from Godot-related processes while keeping the project, Nix store and NuGet package cache available. It does not isolate network access. On other systems it runs the command directly.
 - Keep `Godot.NET.Sdk` in `Game.csproj` and the `TwoDog*` versions in `Directory.Build.props` aligned at Godot 4.7.2. The xUnit host uses Microsoft.Testing.Platform, selected by `global.json`.
 - Commit both projects' `packages.lock.json` files and update them together with package references.

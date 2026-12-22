@@ -7,7 +7,7 @@ PRESET ?= Windows Desktop
 OUT    ?= build/game.exe
 
 .DEFAULT_GOAL := help
-.PHONY: help build test lint fmt import export editor ci clean
+.PHONY: help build test test-runtime lint fmt import export editor ci clean
 
 DOTNET := sh scripts/dotnet.sh
 
@@ -17,8 +17,13 @@ help: ## List the targets
 build: ## dotnet build, warnings as errors
 	$(RUN) $(DOTNET) build -warnaserror
 
-test: ## Run the 2dog xUnit tests against the embedded Godot engine
+test: ## Run xUnit tests and the headless Godot runtime smoke test
 	$(RUN) $(DOTNET) test --project Game.xunit
+	$(RUN) $(MAKE) test-runtime
+
+test-runtime: ## Start the configured main scene in headless Godot and check it enters the scene tree
+	$(RUN) $(DOTNET) build Game.csproj -warnaserror
+	$(RUN) sh scripts/godot-runtime-test.sh
 
 lint: ## Check project C# formatting (dotnet format)
 	$(RUN) $(DOTNET) format Game.slnx --verify-no-changes --include Main.cs Game.xunit/MainSceneTests.cs
@@ -35,8 +40,8 @@ export: ## Export a preset (PRESET="Windows Desktop" OUT=build/game.exe)
 editor: ## Open the Godot editor
 	$(RUN) sh scripts/godot.sh --editor --path .
 
-ci: ## What CI runs: format check, build, asset import, tests
-	$(RUN) sh -c 'sh scripts/dotnet.sh format Game.slnx --verify-no-changes --include Main.cs Game.xunit/MainSceneTests.cs && sh scripts/dotnet.sh build -warnaserror && sh scripts/godot-import.sh && sh scripts/dotnet.sh test --project Game.xunit'
+ci: ## What CI runs: format check, build, asset import, unit and runtime tests
+	$(RUN) sh -c 'sh scripts/dotnet.sh format Game.slnx --verify-no-changes --include Main.cs Game.xunit/MainSceneTests.cs && sh scripts/dotnet.sh build -warnaserror && sh scripts/godot-import.sh && sh scripts/dotnet.sh test --project Game.xunit && sh scripts/dotnet.sh build Game.csproj -warnaserror && sh scripts/godot-runtime-test.sh'
 
 clean: ## Remove build output
 	rm -rf build bin obj Game.xunit/bin Game.xunit/obj .godot .mono TestResults

@@ -15,7 +15,7 @@ First run creates `devenv.lock`; commit it so everyone gets the same versions. W
 
 Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
 
-Install the .NET 10 SDK and Godot 4.7.2 Mono (set `GODOT_BIN` if it is not `godot` on your `PATH`) plus the matching export templates from the Godot editor. On Linux, make sure `fontconfig` is available. On WSL, install Bubblewrap too; the Nix shell already provides both. `make import`, `make build`, `make lint`, `make test` and `make export` then work; they call `scripts/*.sh`.
+Install the .NET 10 SDK and Godot 4.7.2 Mono (set `GODOT_BIN` if it is not `godot` on your `PATH`) plus the matching export templates from the Godot editor. On Linux, make sure `fontconfig` is available. On WSL, install Bubblewrap too; the Nix shell already provides both. `make test` also requires GNU `timeout` (`timeout` on Linux or `gtimeout` on macOS) so the headless runtime check cannot hang indefinitely. `make import`, `make build`, `make lint`, `make test` and `make export` then work; they call `scripts/*.sh`.
 
 ## Included
 
@@ -25,17 +25,21 @@ Install the .NET 10 SDK and Godot 4.7.2 Mono (set `GODOT_BIN` if it is not `godo
 | Export templates | from nixpkgs, linked where Godot looks. Presets: Windows Desktop, Linux, macOS |
 | `dotnet format` | `make lint`, `make fmt` for C# |
 
-Common targets: `make import` (assets, needed on a fresh checkout), `make build`, `make test`, `make export PRESET="Windows Desktop" OUT=build/Game.exe`, `make editor`. On Linux, `godot-xvfb` runs Godot with a virtual display.
+Common targets: `make import` (assets, needed on a fresh checkout), `make build`, `make lint`, `make test`, `make test-runtime`, `make export PRESET="Windows Desktop" OUT=build/Game.exe`, `make editor`. On Linux, `godot-xvfb` runs Godot with a virtual display.
 
 `make ci` runs the format check, build, asset import and tests. The development shell includes `xdg-user-dirs`, which Godot calls through `xdg-user-dir` during headless import.
 
 ## Tests
 
-The template includes a small [2dog](https://2dog.dev/) xUnit host in `Game.xunit/`. It references `Game.csproj`, uses the embedded Godot 4.7.2 engine, and checks that `Main.tscn` loads and joins the scene tree. Run it with:
+The template includes a small [2dog](https://2dog.dev/) xUnit host in `Game.xunit/`. It references `Game.csproj`, uses the embedded Godot 4.7.2 engine, and checks that the configured main scene loads and joins the scene tree.
+
+It also includes `tests/runtime_smoke.gd`, a headless Godot smoke test that instantiates the configured main scene and checks that it becomes ready. The runner requires its PASS marker and rejects Godot `ERROR:` output, because the engine may not return a reliable exit code for runtime errors. `make test` runs both test suites, and `make ci` includes them both. Run only the runtime check with:
 
 ```sh
-make test
+make test-runtime
 ```
+
+The runtime smoke test is a starter scaffold, not gameplay coverage. Extend it with deterministic player actions and observable outcomes as the project gains gameplay. Use interactive playtesting for presentation, audio, and pacing changes that headless checks cannot judge.
 
 The 2dog xUnit host starts Godot for tests, so tests can load scenes and use Godot objects without starting the editor. Keep test code in `Game.xunit/`; its `.gdignore` prevents the editor from treating the .NET host as game content. Put scene fixtures used only by tests in the root `test_scenes/` directory, which stays visible to Godot.
 

@@ -32,7 +32,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
     typescript-vite) echo "scripts/bootstrap.mjs biome.json" ;;
     typescript-nextjs) echo "scripts/bootstrap.mjs scripts/setup-env.mjs scripts/smoke.sh app/page.tsx app/add-note.tsx app/api/notes/route.ts lib/db.ts lib/notes.ts lib/notes.test.ts lib/notes-handlers.ts lib/notes-handlers.test.ts tests/db.test.ts migrations/1797638400000_create-notes.sql .env.example Dockerfile compose.yaml" ;;
     rust) echo "Cargo.toml Cargo.lock src/main.rs .cargo/config.toml" ;;
-    godot-dotnet) echo "project.godot Game.csproj Game.slnx Main.cs Main.cs.uid Main.tscn Directory.Build.props Directory.Build.targets packages.lock.json global.json Game.xunit/.gdignore Game.xunit/.gitignore Game.xunit/Game.xunit.csproj Game.xunit/MainSceneTests.cs Game.xunit/packages.lock.json test_scenes/README.md scripts/dotnet.sh scripts/wsl-mount-namespace.sh scripts/godot.sh scripts/godot-import.sh scripts/godot-export.sh export_presets.cfg" ;;
+    godot-dotnet) echo "project.godot Game.csproj Game.slnx Main.cs Main.cs.uid Main.tscn Directory.Build.props Directory.Build.targets packages.lock.json global.json Game.xunit/.gdignore Game.xunit/.gitignore Game.xunit/Game.xunit.csproj Game.xunit/MainSceneTests.cs Game.xunit/packages.lock.json test_scenes/README.md tests/runtime_smoke.gd tests/runtime_smoke.gd.uid scripts/dotnet.sh scripts/wsl-mount-namespace.sh scripts/godot.sh scripts/godot-import.sh scripts/godot-export.sh scripts/godot-runtime-test.sh export_presets.cfg" ;;
   esac
 }
 

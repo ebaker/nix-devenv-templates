@@ -42,7 +42,7 @@ A Godot C# project (the .NET build of Godot). Versions: Godot in `devenv.nix`, `
 - Commit both projects' `packages.lock.json` files and update them together with package references.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
-- On Git 2.54+ with prek 0.6.1+, devenv may print `git-hooks installer did not create every expected hook`: prek registers the hook in Git config, not as `.git/hooks/pre-commit`. Verify it with `git hook list --show-scope pre-commit` and `git hook run pre-commit`; do not disable the hooks based on that warning alone.
+- `devenv.nix` sets `git-hooks.package = pkgs.pre-commit` on purpose: this project's nixpkgs has a prek that registers hooks only in Git config, which older system gits (such as Apple's) ignore, so commits made outside the shell would skip the hooks. Keep it until the comment there says otherwise.
 
 ## Boundaries
 

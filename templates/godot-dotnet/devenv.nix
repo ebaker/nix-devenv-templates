@@ -30,6 +30,13 @@ in
     pkgs.libglvnd
   ];
 
+  # Workaround: nixpkgs-unstable's prek (0.6.1+) registers hooks in Git config when the git on PATH
+  # (devenv's) is 2.54+, writing no .git/hooks files, so commits made with an older system git (such
+  # as Apple's) run no hooks, and devenv warns that the install is incomplete. Python pre-commit writes
+  # .git/hooks files that every git runs. Cause: https://github.com/j178/prek/pull/3126
+  # Remove this line once devenv/prek install hook files for older gits.
+  git-hooks.package = pkgs.pre-commit;
+
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
     convco.enable = true;

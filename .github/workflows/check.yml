@@ -57,19 +57,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets-sops-addon, typescript-playwright-addon, python-playwright-addon, shell-addon, overlay-python-playwright, overlay-playwright-both]
+        template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets-sops-addon, typescript-playwright-addon, python-playwright-addon, shell-addon, docker-compose-addon, overlay-python-playwright, overlay-playwright-both]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
       - name: Format, lint, build and test the template
+        # The runner has Docker: the Docker Compose add-on's runtime test must run, not skip
+        env:
+          REQUIRE_DOCKER: ${{ matrix.template == 'docker-compose-addon' && '1' || '0' }}
         run: make test T=${{ matrix.template }}
 
   # The same on macOS, in one job: macOS runners are scarce, so the templates run one after another
   # on one machine (sharing its Nix store) instead of queueing for one machine each. Every template
   # runs even after a failure; the job fails at the end and lists them. Not run here: the secrets add-on (one
   # platform is enough for its hook test), the Playwright add-ons and overlays (Nix-packaged browsers
-  # are exercised on Linux), and compose (Docker).
+  # are exercised on Linux), and the Docker Compose add-on (the macOS runners have no Docker).
   with-devenv-macos:
     needs: lint
     runs-on: macos-latest
@@ -109,15 +112,6 @@ jobs:
       - if: always()
         run: docker compose down -v
 
-  compose-runtime:
-    needs: lint
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - name: Run isolated Compose runtime test (Docker required)
-        run: REQUIRE_DOCKER=1 make test T=compose
-
   # The README "Without devenv" steps as a collaborator without Nix runs them, with the official
   # installers: tests the version files and that text. Every standalone template except nix (Nix
   # packaging by design). Only GitHub-owned actions here, pinned to a commit SHA.
@@ -126,7 +120,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
+        template: [base, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -156,9 +150,8 @@ jobs:
           UV_PYTHON_DOWNLOADS=never uv sync --locked
           . .venv/bin/activate && make ci
 
-      # base has no checks of its own: this proves its Makefile runs without devenv. compose: Docker and
-      # Compose come with the runner.
-      - if: matrix.template == 'base' || matrix.template == 'compose'
+      # base has no checks of its own: this proves its Makefile runs without devenv
+      - if: matrix.template == 'base'
         working-directory: ${{ runner.temp }}/project
         run: make ci
 

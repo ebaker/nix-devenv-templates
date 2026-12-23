@@ -2,8 +2,8 @@
 # Needs devenv (https://devenv.sh); without it, set DEVENV="nix run nixpkgs#devenv --".
 
 DEVENV    ?= devenv
-TEMPLATES := base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet
-ADDONS    := secrets-sops-addon typescript-playwright-addon python-playwright-addon shell-addon
+TEMPLATES := base nix python typescript typescript-vite typescript-nextjs rust godot-dotnet
+ADDONS    := secrets-sops-addon typescript-playwright-addon python-playwright-addon shell-addon docker-compose-addon
 # Add-ons layered onto a real host project together (tests/overlays.sh)
 OVERLAYS  := overlay-python-playwright overlay-playwright-both
 T         ?= python
@@ -27,6 +27,7 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	DEVENV="$(DEVENV)" tests/typescript-playwright-addon.sh check
 	DEVENV="$(DEVENV)" tests/python-playwright-addon.sh check
 	DEVENV="$(DEVENV)" tests/shell-addon.sh check
+	DEVENV="$(DEVENV)" tests/docker-compose-addon.sh check
 	@for o in $(OVERLAYS); do DEVENV="$(DEVENV)" tests/overlays.sh $${o#overlay-} check || exit 1; done
 
 lint: ## Check Nix formatting, statix, deadnix, ShellCheck, the CI workflows, template registration and tool versions

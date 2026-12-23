@@ -25,11 +25,11 @@
 
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
             - `nix flake init -t github:ebaker/nix-devenv-templates#secrets-sops-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-playwright-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python-playwright-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#shell-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#docker-compose-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
@@ -64,17 +64,6 @@
             - `make test-vm` runs the optional Linux VM integration test
           '';
           description = "Nix package, NixOS service and Home Manager module";
-        };
-        compose = {
-          path = ./templates/compose;
-          welcomeText = ''
-            Self-hosted service deployment managed with standard Docker Compose.
-
-            - Copy `.env.example` to `.env`, then `make up`
-            - `make ci` validates configuration without a container daemon
-            - `make test` runs an isolated runtime smoke test when Docker is available
-          '';
-          description = "Self-hosted service deployment with Docker Compose";
         };
         secrets-sops-addon = {
           path = ./templates/secrets-sops-addon;
@@ -119,6 +108,17 @@
             - Add Bats separately only when behavior tests are useful
           '';
           description = "ShellCheck and shfmt add-on for shell scripts in existing projects";
+        };
+        docker-compose-addon = {
+          path = ./templates/docker-compose-addon;
+          welcomeText = ''
+            Add Docker Compose files for development and production to an existing project.
+
+            - Read `DOCKER-COMPOSE.md`; Docker with the Compose plugin comes from the system
+            - `docker compose up -d --wait` runs the development stack (`compose.yaml` + `compose.override.yaml`)
+            - `docker compose -f compose.yaml -f compose.production.yaml up -d --wait` runs production
+          '';
+          description = "Docker Compose add-on with development and production configuration";
         };
         typescript-nextjs = {
           path = ./templates/typescript-nextjs;

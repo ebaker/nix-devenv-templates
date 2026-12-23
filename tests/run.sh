@@ -18,6 +18,9 @@ fi
 if [[ "$t" == shell-addon ]]; then
   exec "$root/tests/shell-addon.sh" test
 fi
+if [[ "$t" == docker-compose-addon ]]; then
+  exec "$root/tests/docker-compose-addon.sh" test
+fi
 if [[ "$t" == overlay-* ]]; then
   exec "$root/tests/overlays.sh" "${t#overlay-}" test
 fi
@@ -82,7 +85,6 @@ fi
 case "$t" in
   base) steps="hooks format ci" ;;
   nix) steps="ci build" ;;
-  compose) steps="ci" ;;
   python) steps="format ci" ;;
   typescript) steps="install format ci" ;;
   typescript-vite) steps="install format ci" ;;
@@ -117,16 +119,6 @@ if [[ "$t" == typescript-nextjs ]]; then
   fi
 fi
 
-if [[ "$t" == compose ]]; then
-  if [[ "${SKIP_DOCKER:-0}" == 1 && "${REQUIRE_DOCKER:-0}" != 1 ]]; then
-    echo "== skipping optional Compose runtime test (SKIP_DOCKER=1)"
-  else
-    echo "== make test-runtime (isolated Compose project, context $docker_context)"
-    REQUIRE_DOCKER="${REQUIRE_DOCKER:-0}" DOCKER_TEST_CONTEXT="$docker_context" \
-      "${devenv[@]}" shell -- make test-runtime
-  fi
-fi
-
 if [[ "$t" == nix && "${RUN_NIXOS_VM:-0}" == 1 ]]; then
   echo "== make test-vm (Linux NixOS VM integration test)"
   "${devenv[@]}" shell -- make test-vm
@@ -144,7 +136,7 @@ if [[ "$t" == godot-dotnet ]]; then
   done
 fi
 
-if [[ "$t" == compose || "$t" == typescript-nextjs ]]; then
+if [[ "$t" == typescript-nextjs ]]; then
   echo "== skipping generic clean; test cleanup is scoped to its disposable project"
 else
   echo "== make clean"

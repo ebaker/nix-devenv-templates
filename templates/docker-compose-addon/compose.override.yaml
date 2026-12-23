@@ -1,0 +1,6 @@
+# Development and test settings. `docker compose` reads this file automatically, next to compose.yaml.
+# Typical additions: a source bind mount for live reload, debug logging, development-only services.
+services:
+  web:
+    environment:
+      APP_ENV: development

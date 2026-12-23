@@ -41,7 +41,6 @@ Use any template name from the table below in place of `python`. Two need one mo
 |---|---|
 | [`base`](templates/base/README.md) | Minimal devenv project with hooks and CI, to add a language to |
 | [`nix`](templates/nix/README.md) | Reusable Nix package, NixOS service module and Home Manager module |
-| [`compose`](templates/compose/README.md) | Language-neutral Docker Compose service with private binding and persistent data |
 | [`python`](templates/python/README.md) | Python with uv, pytest, Ruff and ty |
 | [`typescript`](templates/typescript/README.md) | Node with pnpm, TypeScript, Biome and `node --test` |
 | [`typescript-vite`](templates/typescript-vite/README.md) | React, TypeScript and Vite with a component test |
@@ -57,7 +56,7 @@ nix flake show github:ebaker/nix-devenv-templates
 
 ## Add-ons
 
-Add-ons layer onto an existing project without replacing its files. Run `nix flake init -t github:ebaker/nix-devenv-templates#<add-on>` from the project root, then follow the add-on's guide to import its devenv module.
+Add-ons layer onto an existing project without replacing its files. Run `nix flake init -t github:ebaker/nix-devenv-templates#<add-on>` from the project root, then follow the add-on's guide, which says how to wire it into the project.
 
 | Add-on | Adds |
 |---|---|
@@ -65,8 +64,9 @@ Add-ons layer onto an existing project without replacing its files. Run `nix fla
 | [`typescript-playwright-addon`](templates/typescript-playwright-addon/TYPESCRIPT-PLAYWRIGHT.md) | Playwright Test and browser automation in `.typescript-playwright/` |
 | [`python-playwright-addon`](templates/python-playwright-addon/PYTHON-PLAYWRIGHT.md) | Python Playwright tests and automation in `.python-playwright/` |
 | [`shell-addon`](templates/shell-addon/SHELL.md) | ShellCheck and shfmt for shell scripts |
+| [`docker-compose-addon`](templates/docker-compose-addon/DOCKER-COMPOSE.md) | Docker Compose files for development and production |
 
-For a standalone browser automation project, start from `base` and add the Playwright add-on for your language.
+For a standalone browser automation project, start from `base` and add the Playwright add-on for your language. For a project that only deploys existing images with Docker Compose, start from `base` and add `docker-compose-addon`.
 
 ## Using with coding agents
 
@@ -114,7 +114,7 @@ This covers every template except `nix`, which packages software with Nix and ne
 | Platform | Tested in CI |
 |---|---|
 | Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without Nix |
-| macOS on Apple Silicon | All templates except `compose`, and the shell add-on, with devenv. Not run: Docker-backed tests, the without-Nix tests, and the secrets and Playwright add-ons |
+| macOS on Apple Silicon | All templates and the shell add-on, with devenv. Not run: Docker-backed tests, the without-Nix tests, and the secrets, Playwright and Docker Compose add-ons |
 | Linux aarch64 | Declared in the templates, not run in CI |
 | WSL 2 | Works as Linux, not run in CI |
 

@@ -26,7 +26,6 @@ extra() { # name -> template-specific files (a case, not an associative array: m
   case "$1" in
     base) echo "" ;;
     nix) echo "flake.nix package/default.nix modules/nixos/default.nix modules/home-manager/default.nix tests/vm.nix" ;;
-    compose) echo "compose.yaml .env.example scripts/check.sh scripts/test-runtime.sh" ;;
     python) echo ".python-version hello.py test_hello.py pyproject.toml uv.lock" ;;
     typescript) echo ".nvmrc package.json pnpm-lock.yaml tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
     typescript-vite) echo ".nvmrc scripts/bootstrap.mjs biome.json" ;;
@@ -36,7 +35,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
   esac
 }
 
-for t in base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet; do
+for t in base nix python typescript typescript-vite typescript-nextjs rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
   # shellcheck disable=SC2046
@@ -98,6 +97,20 @@ cp -R "$d/." "$snapshot/"
 expect "$d" devenv.shell.nix SHELL.md
 for f in .envrc .gitignore .gitattributes .editorconfig README.md AGENTS.md CLAUDE.md Makefile devenv.nix devenv.yaml .github/workflows/ci.yml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  shell add-on changed existing $f" >&2; fail=1; }
+done
+rm -rf "$snapshot" "$d"
+
+echo "== apply Docker Compose add-on to base"
+d="$(init base)"
+snapshot="$(mktemp -d)"
+cp -R "$d/." "$snapshot/"
+(cd "$d" && nix flake init -t "$root#docker-compose-addon" >/dev/null 2>&1) || {
+  echo "  Docker Compose add-on init failed on base" >&2
+  fail=1
+}
+expect "$d" compose.yaml compose.override.yaml compose.production.yaml .env.example DOCKER-COMPOSE.md
+for f in .envrc .gitignore .gitattributes .editorconfig README.md AGENTS.md CLAUDE.md Makefile devenv.nix devenv.yaml .github/workflows/ci.yml; do
+  cmp -s "$snapshot/$f" "$d/$f" || { echo "  Docker Compose add-on changed existing $f" >&2; fail=1; }
 done
 rm -rf "$snapshot" "$d"
 

@@ -19,11 +19,11 @@ same() { # what expected actual
 flake="$(nix eval --json .#templates --apply 'builtins.attrNames' | tr -d '[]"' | sorted | grep -vx default)"
 same "flake.nix templates" "$(echo "$TEMPLATES $ADDONS" | sorted)" "$flake"
 
-# The check.yml with-devenv matrix runs everything; compose runs in its own compose-runtime job, which needs Docker
+# The check.yml with-devenv matrix runs everything
 # Read a job's matrix template list from inside that job's block (job keys sit at two-space indent)
 job_matrix() { awk -v job="  $1:" '$0 == job { in_job = 1; next } in_job && /^  [^ ]/ { exit } in_job' .github/workflows/check.yml | sed -n 's/^ *template: \[\(.*\)\]$/\1/p' | sorted; }
 matrix="$(job_matrix with-devenv)"
-same "check.yml with-devenv matrix (plus compose-runtime)" "$(echo "$TEMPLATES $ADDONS $OVERLAYS" | sorted)" "$(echo "$matrix compose" | sorted)"
+same "check.yml with-devenv matrix" "$(echo "$TEMPLATES $ADDONS $OVERLAYS" | sorted)" "$matrix"
 
 # Every standalone template except nix (Nix packaging by design) passes `make ci` without Nix: the
 # check.yml without-nix job runs it with the official installers

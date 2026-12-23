@@ -1,0 +1,16 @@
+# Production settings, applied on top of compose.yaml instead of compose.override.yaml:
+#   docker compose -f compose.yaml -f compose.production.yaml up -d
+services:
+  web:
+    environment:
+      APP_ENV: production
+    restart: unless-stopped
+    # Resource limits: size them to your service before enabling them.
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "1"
+    #       memory: 512M
+    # Docker's `local` log driver rotates and compresses logs by default.
+    logging:
+      driver: local

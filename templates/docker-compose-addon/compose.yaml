@@ -1,0 +1,39 @@
+# Settings every environment shares. `docker compose up` adds compose.override.yaml (development);
+# production uses `docker compose -f compose.yaml -f compose.production.yaml up -d` instead.
+# The example serves a small page with BusyBox. Replace it with your service (see DOCKER-COMPOSE.md).
+services:
+  web:
+    image: busybox:1.38.0
+    # To build the project's own image instead, replace `image` with `build: .` (see DOCKER-COMPOSE.md).
+    # BusyBox's unprivileged user. Delete this line when your image sets its own USER.
+    user: "65534:65534"
+    # A minimal init as PID 1 forwards stop signals and reaps child processes.
+    init: true
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - sh
+      - -c
+      - |
+        printf '<!doctype html><title>Docker Compose</title><h1>Hello from Docker Compose (%s)</h1>\n' "$$APP_ENV" > /tmp/index.html
+        printf 'ready\n' > /tmp/healthz
+        exec httpd -f -p 8080 -h /tmp
+    ports:
+      # Private to this machine by default. Set HTTP_BIND=0.0.0.0 to accept connections from other hosts.
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    volumes:
+      # BusyBox has no data directory the unprivileged user can write to, so the example keeps its
+      # data in /tmp. In your image, create a data directory owned by the runtime user and mount there.
+      - web-data:/tmp
+    healthcheck:
+      # Runs inside the container: use a command your image has (wget comes with BusyBox).
+      test: ["CMD", "wget", "-q", "-T", "2", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 2s
+      retries: 12
+
+volumes:
+  web-data:

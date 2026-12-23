@@ -9,6 +9,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 ## Environment
 
 - [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and the language's version file (once you add one) together.
+- Install what the project needs inside the project, never system- or user-wide: add command-line tools to `packages` in `devenv.nix` and libraries to the project's dependency file, not with `brew install`, `apt`, `npm install -g`, `pip install --user` or `cargo install`.
 - `make` lists the targets. They call the underlying commands, which work without make.
 
 ## Commands

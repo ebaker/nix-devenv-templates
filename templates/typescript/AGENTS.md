@@ -11,6 +11,7 @@ Node, pnpm and TypeScript (ESM, `NodeNext`). Versions: Node in `devenv.nix` and 
 ## Environment
 
 - [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and `.nvmrc` (pnpm: `devEngines.packageManager` in `package.json`) together.
+- Install what the project needs inside the project, never system- or user-wide: add command-line tools to `packages` in `devenv.nix` and libraries to the project's dependency file, not with `brew install`, `apt`, `npm install -g`, `pip install --user` or `cargo install`.
 - `make` lists the targets. They call the ecosystem's own commands, so the underlying commands work without make.
 
 ## Commands

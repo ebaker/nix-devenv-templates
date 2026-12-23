@@ -11,6 +11,7 @@ A Godot C# project (the .NET build of Godot). Versions: Godot in `devenv.nix`, `
 ## Environment
 
 - [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and `global.json` (.NET SDK) together.
+- Install what the project needs inside the project, never system- or user-wide: add command-line tools to `packages` in `devenv.nix` and libraries to the project's dependency file, not with `brew install`, `apt`, `npm install -g`, `pip install --user` or `cargo install`.
 - `make` lists the targets. Run direct Godot and .NET commands through the scripts in `scripts/`; on WSL with Docker Desktop bind mounts, they apply the process-local mount fix.
 
 ## Commands

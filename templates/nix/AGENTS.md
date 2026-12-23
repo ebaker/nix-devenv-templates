@@ -6,7 +6,7 @@ A reusable Nix flake with a package, a NixOS service module and a Home Manager m
 
 ## Environment and commands
 
-In an empty project directory, run `git init` before `nix flake init`, then `make init` and commit `flake.lock` and `devenv.lock`. Use `devenv shell` (or direnv) for Nix formatting and static tools. `make` lists targets. Run `make ci` for fast checks; `make test-vm` separately runs the Linux VM integration test.
+In an empty project directory, run `git init` before `nix flake init`, then `make init` and commit `flake.lock` and `devenv.lock`. Use `devenv shell` (or direnv) for Nix formatting and static tools. `make` lists targets. Run `make ci` for fast checks; `make test-vm` separately runs the Linux VM integration test. Install what the project needs inside the project, never system- or user-wide: add command-line tools to `packages` in `devenv.nix`, not with `brew install`, `apt`, `npm install -g`, `pip install --user` or `cargo install`.
 
 ## Conventions
 

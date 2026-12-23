@@ -10,7 +10,7 @@ Docker Compose v2.20 or later is required. Nix/devenv is optional and supplies t
 
 ## Conventions
 
-Keep services unprivileged, avoid host networking and broad host mounts, bind privately by default, pin image versions, document environment values, and preserve named volumes during ordinary cleanup. Runtime tests must pass explicit Compose files, projects and environment files and use isolated resources. Keep Make targets thin.
+Keep services unprivileged, avoid host networking and broad host mounts, bind privately by default, pin image versions, document environment values, and preserve named volumes during ordinary cleanup. Runtime tests must pass explicit Compose files, projects and environment files and use isolated resources. Keep Make targets thin. Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...): devenv's commit-msg hook checks each one, `make commit-check` checks a range, and CI runs it on pushed commits.
 
 ## Boundaries
 

@@ -5,7 +5,7 @@ RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv s
 DEVENV ?= devenv
 SYSTEM ?= $(shell nix eval --impure --raw --expr builtins.currentSystem)
 .DEFAULT_GOAL := help
-.PHONY: help init format lint check-locks check build test test-vm ci clean
+.PHONY: help init format lint check-locks check build test test-vm ci clean commit-check
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 format: check-locks ## Format Nix files
@@ -34,5 +34,9 @@ test-vm: ## Build and run the optional NixOS VM integration test (Linux only)
 	$(RUN) nix build --no-update-lock-file .#checks.x86_64-linux.vm-integration
 ci: ## Fast CI validation, no VM test
 	$(RUN) $(MAKE) --no-print-directory -j1 lint check test
+RANGE ?= origin/main..HEAD
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(RUN) convco check $(RANGE)
+
 clean: ## Remove local flake build links
 	rm -f result result-*

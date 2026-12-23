@@ -5,7 +5,7 @@ RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv s
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help lock lock-check test lint format typecheck ci clean
+.PHONY: help lock lock-check test lint format typecheck ci clean commit-check
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -30,6 +30,10 @@ typecheck: ## Type-check with ty
 
 ci: ## What CI runs: lock-check, lint, typecheck, test
 	$(RUN) $(MAKE) --no-print-directory -j1 lock-check lint typecheck test
+
+RANGE ?= origin/main..HEAD
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(RUN) convco check $(RANGE)
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .ruff_cache __pycache__

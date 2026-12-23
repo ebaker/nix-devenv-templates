@@ -16,7 +16,7 @@ nix flake init -t github:ebaker/nix-devenv-templates#python
 make ci
 ```
 
-1. Commit the template files together with the generated `devenv.lock`.
+1. Commit the template files together with the generated `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Replace `hello.py` and `test_hello.py` with your code and tests, and the title and description above with your project's.
 3. Update `AGENTS.md` with the project's purpose, commands and conventions.
 
@@ -39,6 +39,7 @@ Nix provides Python; uv installs the packages listed in `pyproject.toml` from th
 - `make lint` checks Ruff lint and formatting; `make format` applies fixes.
 - `make typecheck` runs ty; `make ci` runs the lock check, lint, typecheck and tests.
 - `python hello.py` runs the example.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 ## Dependencies
 
@@ -70,6 +71,8 @@ make ci
 `uv sync` uses an installed Python of that version, or downloads one; set `UV_PYTHON_DOWNLOADS=never` to require an installed one. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
 
 The Python version is set in `devenv.nix` (`languages.python.package`) and `.python-version`; change them together, along with `requires-python` in `pyproject.toml`.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ### CI without Nix
 

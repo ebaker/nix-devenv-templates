@@ -17,7 +17,7 @@ direnv allow   # or: devenv shell
 make           # list targets
 ```
 
-1. Commit the template files together with the generated `devenv.lock`.
+1. Commit the template files together with the generated `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. [Add a language](#add-a-language), and replace the title and description above with your project's.
 3. Update `AGENTS.md` with the project's purpose, commands and test locations.
 
@@ -32,7 +32,9 @@ direnv allow   # or: devenv shell
 make ci
 ```
 
-This starter has no application code or checks yet: `make ci` prints a reminder until you add them. `make hooks` runs the devenv git hooks (Nix formatting, whitespace, merge markers) over all files. The generated CI workflow runs both.
+This starter has no application code or checks yet: `make ci` prints a reminder until you add them. `make hooks` runs the devenv git hooks (Nix formatting, whitespace, merge markers) over all files. The generated CI workflow runs both, and checks the pushed commits' messages.
+
+`make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 ## Add a language
 
@@ -55,3 +57,5 @@ The [`python`](https://github.com/ebaker/nix-devenv-templates/tree/main/template
 ## Without devenv
 
 `make ci`, `make format` and the targets you add run their tools from `PATH` when devenv is not installed, so a collaborator or CI job installs the tools listed above and runs the same targets. `make hooks` needs devenv: git hooks come from devenv `git-hooks`, so without devenv there are none, and `make ci` is the check to run before pushing.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.

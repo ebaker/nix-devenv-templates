@@ -19,7 +19,7 @@ make bootstrap
 make ci
 ```
 
-1. Commit the generated app, `pnpm-lock.yaml` and `devenv.lock`. `.env` is ignored.
+1. Commit the generated app, `pnpm-lock.yaml` and `devenv.lock`. `.env` is ignored. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Replace the notes example, the page title in `app/layout.tsx`, and the title and description above with your project's.
 3. Update `AGENTS.md` with the application's purpose, relevant Next.js guidance, commands and test locations.
 
@@ -47,6 +47,7 @@ For development, use `make dev`. To run the full app and database in containers,
 - `make migrate` applies new SQL files from `migrations/`; do not edit a migration that has already run.
 - `make lint`, `make format` and `make typecheck` run Biome and TypeScript checks.
 - `make ci` runs install, lint, typecheck, unit tests and production build. CI also runs the database tests and container smoke test.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 ## Project layout
 
@@ -73,6 +74,8 @@ make ci
 ```
 
 Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix`, `.nvmrc` and the `Dockerfile`'s `FROM node:` lines; change them together. The `Dockerfile` installs pnpm from the `devEngines` range.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ## Notes
 

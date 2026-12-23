@@ -70,11 +70,11 @@ mv .sops.yaml.test .sops.yaml
 # The documented example is intentionally plaintext and must be excluded by the hook.
 printf '\nHOOK_EXAMPLE: harmless-example-value\n' >>secrets.example.yaml
 git add secrets.example.yaml
-git commit -q -m 'allow plaintext example values'
+git commit -q -m 'test: allow plaintext example values'
 
 printf 'APP_TEST_TOKEN: harmless-test-value\n' >secrets.yaml
 git add secrets.yaml
-if git commit -q -m 'reject plaintext test secret' >"$SECRETS_TEST_DIR/plaintext-hook.log" 2>&1; then
+if git commit -q -m 'test: reject plaintext test secret' >"$SECRETS_TEST_DIR/plaintext-hook.log" 2>&1; then
   echo "FAIL: staged plaintext secret passed the Git hook" >&2
   exit 1
 fi
@@ -92,13 +92,13 @@ if grep -Fq 'harmless-test-value' secrets.yaml; then
   exit 1
 fi
 git add secrets.yaml
-git commit -q -m 'commit encrypted test secret'
+git commit -q -m 'test: commit encrypted test secret'
 
 # Files in a secrets/ directory are checked by the hook and encryptable by the .sops.yaml rule.
 mkdir -p secrets
 printf 'APP_DIR_TOKEN: harmless-dir-value\n' >secrets/app.yaml
 git add secrets/app.yaml
-if git commit -q -m 'reject plaintext secrets/ file' >"$SECRETS_TEST_DIR/plaintext-dir-hook.log" 2>&1; then
+if git commit -q -m 'test: reject plaintext secrets/ file' >"$SECRETS_TEST_DIR/plaintext-dir-hook.log" 2>&1; then
   echo "FAIL: staged plaintext secrets/app.yaml passed the Git hook" >&2
   exit 1
 fi
@@ -113,7 +113,7 @@ if grep -Fq 'harmless-dir-value' secrets/app.yaml; then
   exit 1
 fi
 git add secrets/app.yaml
-git commit -q -m 'commit encrypted secrets/ file'
+git commit -q -m 'test: commit encrypted secrets/ file'
 sops exec-env secrets/app.yaml 'test "$APP_DIR_TOKEN" = "harmless-dir-value"'
 
 # The secret is present for the child process and does not escape into this shell.

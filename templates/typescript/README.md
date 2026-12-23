@@ -16,7 +16,7 @@ nix flake init -t github:ebaker/nix-devenv-templates#typescript
 make ci
 ```
 
-1. Commit the template files together with the generated `devenv.lock`.
+1. Commit the template files together with the generated `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Replace `src/index.ts` and `src/index.test.ts` with your code and tests, set `name` in `package.json`, and replace the title and description above with your project's.
 3. Update `AGENTS.md` with the project's purpose, commands and conventions.
 
@@ -40,6 +40,7 @@ make ci
 - `make lint` checks Biome; `make format` formats and sorts imports.
 - `make typecheck` runs TypeScript without emitting files; `make build` writes to `dist/`.
 - `make ci` installs dependencies, then runs lint, typecheck, tests and build.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 Import local TypeScript files with the `.ts` extension; the build rewrites those imports.
 
@@ -64,6 +65,8 @@ make ci
 ```
 
 TypeScript and Biome are project dependencies, so those checks do not need Nix. Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix` (`languages.javascript.package`) and `.nvmrc`; change them together.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ### CI without Nix
 

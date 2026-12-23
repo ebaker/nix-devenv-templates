@@ -24,6 +24,7 @@ Node, pnpm and TypeScript (ESM, `NodeNext`). Versions: Node in `devenv.nix` and 
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Import local files with the `.ts` extension; the build rewrites them.
 - Scripts live in `package.json`; `biome.json` configures format and lint. Type-check passes before commit.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.

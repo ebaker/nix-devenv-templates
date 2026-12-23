@@ -12,6 +12,7 @@
 
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
+    convco.enable = true;
     # Biome from node_modules (the version pinned in package.json), not a second copy from Nix
     biome = {
       enable = true;

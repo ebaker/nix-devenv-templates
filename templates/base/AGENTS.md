@@ -20,6 +20,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - New checks go in Makefile targets that call the tools directly and are included in `ci`; keep `devenv.nix` and the standard version file in step; update README "Without devenv". Do not make a check exist only as a git hook.
 - Run `make ci` before saying something works. Git hooks come from devenv `git-hooks`; without devenv there are none, so run `make ci` before pushing.

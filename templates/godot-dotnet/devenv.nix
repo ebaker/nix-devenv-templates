@@ -32,6 +32,7 @@ in
 
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
+    convco.enable = true;
     nixfmt.enable = true;
     dotnet-format = {
       enable = true;

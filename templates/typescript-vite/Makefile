@@ -5,7 +5,7 @@
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap install dev build preview test lint format typecheck ci clean
+.PHONY: help bootstrap install dev build preview test lint format typecheck ci clean commit-check
 ARGS ?=
 
 help: ## List the targets
@@ -40,6 +40,10 @@ typecheck: ## Type-check without emitting
 
 ci: ## What CI runs: install, lint, typecheck, test, build
 	$(RUN) $(MAKE) --no-print-directory -j1 install lint typecheck test build
+
+RANGE ?= origin/main..HEAD
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(RUN) convco check $(RANGE)
 
 clean: ## Remove generated output
 	rm -rf dist *.tsbuildinfo

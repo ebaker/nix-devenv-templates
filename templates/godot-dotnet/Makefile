@@ -6,7 +6,7 @@ PRESET ?= Windows Desktop
 OUT    ?= build/Game.exe
 
 .DEFAULT_GOAL := help
-.PHONY: help build test test-runtime lint format godot-import godot-export godot-editor ci clean
+.PHONY: help build test test-runtime lint format godot-import godot-export godot-editor ci clean commit-check
 
 DOTNET := sh scripts/dotnet.sh
 
@@ -41,6 +41,10 @@ godot-editor: ## Open the Godot editor
 
 ci: ## What CI runs: format check, build, asset import, unit and runtime tests
 	$(RUN) $(MAKE) --no-print-directory -j1 lint build godot-import test
+
+RANGE ?= origin/main..HEAD
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(RUN) convco check $(RANGE)
 
 clean: ## Remove build output
 	rm -rf build bin obj Game.xunit/bin Game.xunit/obj .godot .mono TestResults

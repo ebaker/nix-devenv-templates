@@ -26,6 +26,7 @@ A Godot C# project (the .NET build of Godot). Versions: Godot in `devenv.nix`, `
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Open the editor with `make godot-editor`. In the dev shell, run Godot through the `godot` command, which uses the nixpkgs editor and .NET SDK. Without devenv, install the Godot and .NET versions from README "Without devenv" and set `GODOT_BIN` if the executable is not named `godot`.
 - Imports and exports are judged by `ERROR:` lines (and, for exports, the output file), not Godot's exit code (it can crash on shutdown under software rendering).
 - Headless import, export and the runtime smoke test are bounded by `GODOT_TIMEOUT` (default 600 seconds). The editor and other interactive `scripts/godot.sh` runs are unbounded unless `GODOT_TIMEOUT` is set.

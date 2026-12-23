@@ -19,7 +19,7 @@ make bootstrap
 make ci
 ```
 
-1. Commit the generated app, `pnpm-lock.yaml` and `devenv.lock`.
+1. Commit the generated app, `pnpm-lock.yaml` and `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Replace the starter page and its counter test, and the title and description above with your project's.
 3. Update `AGENTS.md` with the project description and test guidance.
 
@@ -45,6 +45,7 @@ Open <http://localhost:5173>. `make` targets enter devenv on their own when it i
 - `make test` runs Vitest with jsdom and React Testing Library; use `make test ARGS="src/App.test.tsx"` to select a file.
 - `make lint` checks Biome; `make format` formats the project.
 - `make typecheck` checks TypeScript; `make ci` runs install, lint, typecheck, tests and build.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 ## Project layout
 
@@ -69,3 +70,5 @@ make ci
 ```
 
 Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix` and `.nvmrc`; change them together.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.

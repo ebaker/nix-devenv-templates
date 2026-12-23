@@ -7,6 +7,7 @@
     deadnix
   ];
   git-hooks.hooks = {
+    convco.enable = true;
     nixfmt.enable = true;
     statix.enable = true;
     deadnix.enable = true;

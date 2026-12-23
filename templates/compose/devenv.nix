@@ -8,6 +8,7 @@
     python3
   ];
   git-hooks.hooks = {
+    convco.enable = true;
     end-of-file-fixer = {
       enable = true;
       excludes = [ "^(devenv|flake)\\.lock$" ];

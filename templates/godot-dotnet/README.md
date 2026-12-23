@@ -16,7 +16,7 @@ nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet
 make ci
 ```
 
-1. Commit the template files, including both `packages.lock.json` files, together with the generated `devenv.lock`.
+1. Commit the template files, including both `packages.lock.json` files, together with the generated `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Replace the starter scene (`Main.tscn`, `Main.cs`) and its tests, and the title and description above with your project's.
 3. Update `AGENTS.md` with the game's purpose, test locations and project-specific conventions.
 
@@ -41,6 +41,7 @@ make ci
 - `make godot-export PRESET="Windows Desktop" OUT=build/Game.exe` exports a build. Presets are `Windows Desktop`, `Linux` and `macOS`.
 - `make godot-editor` opens the Godot editor; `make clean` removes generated output.
 - Run other .NET commands through `sh scripts/dotnet.sh`, which keeps the WSL mount handling active.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 Headless import, export and the runtime smoke test stop after 600 seconds, because a failed .NET load can hang silently; set `GODOT_TIMEOUT` (seconds) to change that. The editor and other interactive runs have no time limit unless you set `GODOT_TIMEOUT`.
 
@@ -75,6 +76,8 @@ make ci
 Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
 
 WSL with Docker Desktop bind mounts is the exception: there the wrappers run Godot and .NET in a Bubblewrap sandbox that exposes only `/nix/store`, so they need the Nix/devenv toolchain and stop with an error otherwise.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ## Keeping versions aligned
 

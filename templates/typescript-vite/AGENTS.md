@@ -22,6 +22,7 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Keep React components in `src/`; test their behavior with Vitest and React Testing Library.
 - Scripts live in `package.json`; `biome.json` configures lint, format and sorted imports.
 - Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.

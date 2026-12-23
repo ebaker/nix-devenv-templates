@@ -25,6 +25,7 @@ Python from Nix (version in `devenv.nix` and `.python-version`), with packages m
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Add dependencies with `uv add <pkg>` (`uv add --dev <pkg>` for tools), and commit `pyproject.toml` and `uv.lock` together. The venv is synced on shell entry.
 - Lint rules live in `pyproject.toml` (E, F, I, B, UP). Type-hint public functions.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.

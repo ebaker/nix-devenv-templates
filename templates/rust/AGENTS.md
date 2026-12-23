@@ -24,6 +24,7 @@ A Rust binary crate using the toolchain from nixpkgs.
 
 ## Conventions
 
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Aliases live in `.cargo/config.toml`. Keep clippy clean; no `unwrap()` outside tests without a reason.
 - Commit `Cargo.lock` with dependency changes; this is an application crate.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.

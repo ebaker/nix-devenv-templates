@@ -10,7 +10,7 @@ In an empty project directory, run `git init` before `nix flake init`, then `mak
 
 ## Conventions
 
-Keep one package definition shared between package and module outputs. Package and Home Manager outputs target x86_64-linux, aarch64-linux and aarch64-darwin. NixOS module checks run only on Linux; the VM test is x86_64-linux only. Home Manager checks mock the minimal Home Manager option surface and do not replace integration testing against Home Manager. Keep Make targets thin and implement behavior in Nix files.
+Keep one package definition shared between package and module outputs. Package and Home Manager outputs target x86_64-linux, aarch64-linux and aarch64-darwin. NixOS module checks run only on Linux; the VM test is x86_64-linux only. Home Manager checks mock the minimal Home Manager option surface and do not replace integration testing against Home Manager. Keep Make targets thin and implement behavior in Nix files. Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, ...): devenv's commit-msg hook checks each one, `make commit-check` checks a range, and CI runs it on pushed commits.
 
 ## Boundaries
 

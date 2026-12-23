@@ -19,6 +19,7 @@
 
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
+    convco.enable = true;
     ruff.enable = true;
     ruff-format.enable = true;
     nixfmt.enable = true;

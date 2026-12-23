@@ -12,6 +12,7 @@
 
   # Runs on commit once the shell has been entered in a git repo
   git-hooks.hooks = {
+    convco.enable = true;
     nixfmt.enable = true;
     end-of-file-fixer = {
       enable = true;

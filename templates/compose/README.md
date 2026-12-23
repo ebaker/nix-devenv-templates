@@ -16,7 +16,7 @@ nix flake init -t github:ebaker/nix-devenv-templates#compose
 make ci
 ```
 
-1. Commit the template files, and `devenv.lock` if you use devenv.
+1. Commit the template files, and `devenv.lock` if you use devenv. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. [Adapt the example](#configure-and-adapt) to your service, and replace the title and description above with your project's.
 3. Update `AGENTS.md` with the service's purpose and conventions.
 
@@ -44,6 +44,7 @@ make down
 - `make up`, `make down`, `make restart`, `make status` and `make logs` manage the service; `make pull` pulls the pinned image.
 - `make check` validates the resolved Compose configuration, including interpolation, localhost binding, image, healthcheck, user, filesystem permissions, capabilities and storage. It uses explicit config and environment inputs and does not need a running daemon. `make ci` runs it.
 - `make test` runs the isolated runtime smoke test when a local Docker daemon is available. It uses a unique Compose project, asks Docker to allocate a host port, checks the HTTP response and health, writes a marker to persistent storage, recreates the container, and confirms the marker remains. Cleanup is scoped to that test project.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 To require the daemon instead of allowing a skip, use `REQUIRE_DOCKER=1 make test-runtime`. The test uses the Docker context named by `DOCKER_TEST_CONTEXT` (default `default`); on macOS, set it to your engine's context, for example `desktop-linux` or `colima`. It expects published ports to be reachable from `127.0.0.1`, which an SSH or other remote Docker context may not provide.
 
@@ -65,6 +66,8 @@ To adapt the example, replace the image, command, port, healthcheck and volume w
 ## Without devenv
 
 Nothing here needs Nix. Install the [requirements](#requirements) from the system's packages and run the same targets; `make ci` is the same entry point. If devenv is installed but you want Make to use the system tools, run `make DEVENV=0 <target>`. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ## Notes
 

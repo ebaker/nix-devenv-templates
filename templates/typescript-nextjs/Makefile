@@ -5,7 +5,7 @@ RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv s
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint format typecheck ci clean up down reset logs smoke
+.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint format typecheck ci clean up down reset logs smoke commit-check
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -57,6 +57,10 @@ typecheck: ## Type-check without emitting
 
 ci: ## What CI runs: install, lint, typecheck, test, build
 	$(RUN) $(MAKE) --no-print-directory -j1 install lint typecheck test build
+
+RANGE ?= origin/main..HEAD
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(RUN) convco check $(RANGE)
 
 clean: ## Remove build output
 	rm -rf .next out dist

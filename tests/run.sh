@@ -61,22 +61,22 @@ trap cleanup EXIT
 cd "$tmp"
 git init -q .
 nix flake init -t "$root#$t" >/dev/null
-commit_if_changed baseline
+commit_if_changed "chore: initialize project from template"
 
 if [[ "$t" == typescript-nextjs || "$t" == typescript-vite ]]; then
   echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
   "${devenv[@]}" shell -- make bootstrap
-  commit_if_changed bootstrapped
+  commit_if_changed "chore: bootstrap the app"
 fi
 
 if [[ "$t" == nix ]]; then
   echo "== make init (create generated project lockfiles)"
   "${devenv[@]}" shell -- make init
-  commit_if_changed locked
+  commit_if_changed "chore: create lockfiles"
 else
   echo "== devenv update (create generated project lockfile)"
   "${devenv[@]}" update
-  commit_if_changed locked
+  commit_if_changed "chore: create lockfile"
 fi
 
 case "$t" in
@@ -94,6 +94,15 @@ esac
 
 echo "== $t: make $steps"
 "${devenv_prefix[@]}" "${devenv[@]}" shell -- make $steps
+
+echo "== commit messages: the convco commit-msg hook and make commit-check"
+test_commit() { git -c user.name=test -c user.email=test@example.com commit -q --allow-empty -m "$1"; }
+if test_commit "not a conventional message" 2>/dev/null; then
+  echo "FAIL: the commit-msg hook accepted a non-conventional message" >&2
+  exit 1
+fi
+test_commit "test: check the commit-msg hook"
+"${devenv[@]}" shell -- make commit-check RANGE=HEAD
 
 if [[ "$t" == typescript-nextjs ]]; then
   if [[ "${SKIP_DOCKER:-0}" == 1 ]]; then

@@ -16,7 +16,7 @@ nix flake init -t github:ebaker/nix-devenv-templates#rust
 make ci
 ```
 
-1. Commit the template files, including `Cargo.lock`, together with the generated `devenv.lock`.
+1. Commit the template files, including `Cargo.lock`, together with the generated `devenv.lock`. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org), for example `git commit -m "chore: initialize project from template"`.
 2. Rename the placeholder crate `my-project` in `Cargo.toml`, replace `src/main.rs`, and replace the title and description above with your project's.
 3. Update `AGENTS.md` with the project's purpose, commands and conventions.
 
@@ -40,6 +40,7 @@ make ci
 - `make lint` runs Clippy with warnings treated as errors. Formatting has its own targets: `make format` applies it and `make format-check` checks it.
 - `make build` builds the crate.
 - `make ci` checks formatting, lint, tests and build.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 `cargo lint` is an alias configured in `.cargo/config.toml`.
 
@@ -63,6 +64,8 @@ make ci
 ```
 
 Git hooks come from devenv, so without it there are none: run `make ci` before pushing. devenv uses the stable toolchain from nixpkgs and does not read `rust-toolchain.toml`; keep both on stable, or change them together.
+
+Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
 
 ### CI without Nix
 

@@ -14,11 +14,11 @@ mkdir my-package && cd my-package
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#nix
 make init
-git add -A && git commit -m "Initialize Nix project"
+git add -A && git commit -m "chore: initialize project from template"
 make ci
 ```
 
-1. `make init` creates `flake.lock` and `devenv.lock`; the commit above includes both.
+1. `make init` creates `flake.lock` and `devenv.lock`; the commit above includes both. Commit messages follow [Conventional Commits](https://www.conventionalcommits.org).
 2. Replace the example package and modules (see [Adapt the example](#adapt-the-example)), and the title and description above with your project's.
 3. Update `AGENTS.md` with the project's purpose and conventions.
 
@@ -42,6 +42,7 @@ Builds and CI require the committed lockfiles and do not update them. To update 
 - `make check` evaluates the flake outputs and module checks; `make test` builds and runs the package and fast module checks.
 - `make ci` runs formatting, static analysis, flake evaluation, package execution and the fast module checks.
 - `make test-vm` runs the optional Linux NixOS VM integration test, which is not part of `make ci`.
+- `make commit-check` checks that commit messages follow [Conventional Commits](https://www.conventionalcommits.org): by default the commits not yet on `origin/main`, or `RANGE=<rev-range>`. devenv's commit-msg hook checks each message as you commit, and CI checks the pushed commits.
 
 The NixOS checks cover disabled, enabled and package-override configurations. Home Manager uses `lib.evalModules` with a small mock of `home.packages`; it checks option behavior, not integration with a full Home Manager release.
 

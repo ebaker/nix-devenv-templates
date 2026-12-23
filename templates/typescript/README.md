@@ -1,39 +1,28 @@
 # TypeScript
 
-Node 26, pnpm and TypeScript 7, managed by [devenv](https://devenv.sh).
+A Node 26 project using pnpm and TypeScript 7, managed with [devenv](https://devenv.sh). Biome handles formatting and linting; Node's built-in test runner runs the tests directly from TypeScript.
 
-## Quickstart
+## Start
 
 ```sh
+git init
+nix flake init -t github:ebaker/nix-devenv-templates#typescript
 direnv allow   # or: devenv shell
-make           # lists the targets
+make ci
 ```
 
-First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
+Commit `devenv.lock` and `pnpm-lock.yaml` so the tool and package versions remain reproducible.
 
-## Without Nix
+## Commands and tests
 
-Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+- `make install` installs dependencies.
+- `make test` runs `src/*.test.ts` with `node --test`.
+- `make lint` checks Biome; `make fmt` formats and sorts imports.
+- `make typecheck` runs TypeScript without emitting files; `make build` writes to `dist/`.
+- `make ci` installs dependencies, then runs lint, typecheck, tests, and build.
 
-Install Node 26 and pnpm. `pnpm install`, then `make` targets or `pnpm run lint|typecheck|test|build` as usual: Biome and TypeScript are npm dev dependencies.
+The example function and test are in `src/index.ts` and `src/index.test.ts`. Import local TypeScript files with the `.ts` extension; the build rewrites those imports. Update `AGENTS.md` with project-specific commands and conventions.
 
-## Included
+## Without devenv
 
-| | |
-|---|---|
-| Node 26 + pnpm | dependencies in `package.json`; installed when you enter the shell. TypeScript and Biome are npm dev dependencies, so `pnpm run lint` and `pnpm run typecheck` work without Nix too (Node 26 or newer) |
-| TypeScript 7 | strict, ESM (`NodeNext`); `make typecheck`, `make build` (to `dist/`) |
-| Biome | lint, format and sorted imports (`biome.json`); `make lint`, `make fmt` |
-| `node --test` | runs the `.test.ts` files directly, no build step (`make test`) |
-
-`make ci` runs install, lint, typecheck, test and build.
-
-## Layout
-
-- `src/index.ts`, `src/index.test.ts`: placeholder code and test (import local files with the `.ts` extension; the build rewrites them)
-- `package.json`: the scripts that `make` calls, so `pnpm run lint` works without make
-- `devenv.nix`: the toolchain. Change the Node version with `package = the `package` attribute;`
-
-## Make it yours
-
-Replace the hello-world code, edit `AGENTS.md` (project description and conventions for AI agents), and delete this section. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo; `.github/workflows/ci.yml` runs `make ci`.
+Install Node 26 and pnpm, then run `pnpm install` and the same Make targets or package scripts. TypeScript and Biome are project dependencies, so those checks do not need Nix. The Node version is selected in `devenv.nix` under `languages.javascript.package`.

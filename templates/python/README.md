@@ -1,39 +1,29 @@
 # Python
 
-Python 3.15 in a venv, managed by [devenv](https://devenv.sh).
+A Python 3.15 project with a virtual environment, pytest, Ruff, and ty, managed with [devenv](https://devenv.sh).
 
-## Quickstart
+## Start
 
 ```sh
+git init
+nix flake init -t github:ebaker/nix-devenv-templates#python
 direnv allow   # or: devenv shell
-make           # lists the targets
+make ci
 ```
 
-First run creates `devenv.lock`; commit it so everyone gets the same versions. Without direnv or make, `devenv shell` and the underlying commands work the same.
+Commit the generated `devenv.lock`. The application dependencies are listed in `requirements.txt`.
 
-## Without Nix
+## Commands and tests
 
-Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+- `make test` runs pytest. Use `make test ARGS="-k name"` to select tests.
+- `make lint` checks Ruff lint and formatting; `make fmt` applies fixes.
+- `make typecheck` runs ty; `make ci` runs lint, typecheck, and tests.
+- `python hello.py` runs the example.
 
-Install Python 3.15, `ruff` and `ty` (for example `uv tool install ruff ty`), then `python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt`. After that `make test`, `make lint`, `make typecheck` and `make ci` run with the tools on your `PATH`.
+The starter code is in `hello.py` and `test_hello.py`. Add behavior tests alongside the code or in dedicated test modules, and update `AGENTS.md` with project-specific commands and conventions.
 
-## Included
+## Without devenv
 
-| | |
-|---|---|
-| Python 3.15 | venv with `pip` and `uv`; dependencies go in `requirements.txt` |
-| ruff | lint, format and sorted imports (rules `E`, `F`, `I`, `B`, `UP` in `pyproject.toml`) |
-| ty | type checker (`make typecheck`) |
-| pytest | tests (`make test`; `make test ARGS="-k name"` for one) |
+Install Python 3.15, create and activate a virtual environment, install `requirements.txt`, and install Ruff and ty (for example, with `uv tool install ruff ty`). Make then runs the same commands directly from `PATH` when devenv is unavailable or disabled.
 
-`make ci` runs lint, typecheck and tests; `make fmt` fixes and formats.
-
-## Layout
-
-- `hello.py`, `test_hello.py`: placeholder code and test
-- `pyproject.toml`: ruff and pytest settings
-- `devenv.nix`: the toolchain. Change the Python version with `package = the `package` attribute;`
-
-## Make it yours
-
-Replace the hello-world code, edit `AGENTS.md` (project description and conventions for AI agents), and delete this section. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo; `.github/workflows/ci.yml` runs `make ci`.
+The Python version is selected in `devenv.nix` under `languages.python.package`.

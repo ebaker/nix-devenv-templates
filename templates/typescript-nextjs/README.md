@@ -1,59 +1,42 @@
-# Next.js + Postgres
+# Next.js and Postgres
 
-> **First run `make bootstrap`** (once, in a git repo). This template does not contain Next.js itself: the script runs the current `create-next-app`, then adds the Postgres, migration, Docker and test layers on top. It needs network access. Afterwards everything is plain files you commit; delete this note and `scripts/bootstrap.mjs`.
+A Next.js App Router project with a small notes API, PostgreSQL, migrations, and tests. This template generates the app from the current `create-next-app` release, then applies this project's layers. Run bootstrap once from a Git repository; it needs network access.
 
-A Next.js (App Router, TypeScript) app with a Postgres database and a small notes API. It runs with plain Docker, so a reviewer needs no Nix, and it develops with [devenv](https://devenv.sh).
-
-## Run it (Docker only)
+## Start
 
 ```sh
-docker compose up --build
-```
-
-Open http://localhost:3000. The API is `GET` and `POST /api/notes`; `sh scripts/smoke.sh` checks it against a running stack. `docker compose down -v` stops everything and deletes the database.
-
-## Develop it (devenv)
-
-```sh
+mkdir my-next-app
+cd my-next-app
+git init
+nix flake init -t github:ebaker/nix-devenv-templates#typescript-nextjs
 direnv allow   # or: devenv shell
-make           # lists the targets
-make dev       # creates .env (random Postgres password), starts Postgres in Docker, migrates, runs the dev server on :3000
-make up        # or: the whole stack in Docker, like "Run it" above
+make bootstrap
+make dev
 ```
 
-First run creates `devenv.lock`; commit it so everyone gets the same versions. Docker itself is not provided by Nix: install Docker Desktop on a Mac, or enable `virtualisation.docker` on NixOS.
+Open <http://localhost:3000>. `make dev` creates a local `.env` with a random development database password, starts Postgres in Docker, applies migrations, and starts Next.js. Commit `devenv.lock` and `pnpm-lock.yaml`; `.env` is ignored.
 
-## Without Nix
+## Run and test
 
-Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+For development, use `make dev`. To run the full app and database in containers, use `make up`, then `make smoke` to check the notes API. `make down` removes the Compose stack **and its database volume**. Use it only when that local database can be discarded.
 
-Install Node 26 LTS and pnpm for development, and Docker for the database. `pnpm install`, then `make dev`, `make ci` and the rest work with the tools on your `PATH`; Biome and TypeScript are npm dev dependencies. The "Run it" path above needs only Docker.
+- `make test` runs unit tests without a database.
+- `make test-db` starts Postgres, applies migrations, and runs database integration tests.
+- `make migrate` applies new SQL files from `migrations/`; do not edit a migration that has already run.
+- `make lint`, `make fmt`, and `make typecheck` run Biome and TypeScript checks.
+- `make ci` runs install, lint, typecheck, unit tests, and production build. CI also runs the database tests and container smoke test.
 
-## Included
+Docker is needed for database-backed commands but not for unit tests or `make ci`. Nix/devenv supplies the development tools; Docker remains a separate requirement. Without Nix, install Node 26, pnpm, Make, and Docker, then run the same targets.
 
-| | |
-|---|---|
-| Next.js 16, React 19 | App Router; route handlers in `app/api/`; standalone build for Docker |
-| Postgres 18.7 | `compose.yaml` with a healthcheck, bound to localhost and mounted at `/var/lib/postgresql` as required by the 18+ image layout; plain `pg` client in `lib/db.ts` |
-| Migrations | SQL files in `migrations/` run by `node-pg-migrate`; compose applies them in a `migrate` job before the app starts; `make migrate` runs them locally |
-| TypeScript | strict, as `create-next-app` sets it up; `make typecheck` |
-| Biome | lint, format and sorted imports, with the `next` and `react` rule domains (the config `create-next-app --biome` ships); `make lint`, `make fmt`. It is an npm dev dependency, so `pnpm lint` works without Nix |
-| `node --test` | unit tests for the pure logic in `lib/` (`make test`, no database) and integration tests against real Postgres in `tests/` (`make test-db`) |
-| Docker | multi-stage `Dockerfile` (non-root runtime); `make up`, `make down`, `make logs`, `make smoke` |
+## Project map
 
-`make ci` runs install, lint, typecheck, test and build. `.github/workflows/ci.yml` also runs `make test-db`, and brings the Docker stack up and runs the smoke test.
+- `app/`: pages and API routes.
+- `lib/`: database access, note validation, and unit-tested handlers.
+- `migrations/`: versioned SQL schema changes.
+- `tests/`: Postgres integration tests.
+- `compose.yaml` and `Dockerfile`: the database and non-root production app image.
+- `scripts/bootstrap.mjs`: scaffold and integration script. Remove it after bootstrap if you no longer need to regenerate the starter.
 
-## Layout
+Keep pure logic tests beside the code in `lib/`; put tests that need Postgres in `tests/`. Add schema changes as new migrations. The local Compose password is only a development default; configure real deployments with protected secrets. PostgreSQL 18 uses a changed data-directory layout, so upgrading an existing volume from PostgreSQL 17 requires a backup and the documented major-version migration process.
 
-- `app/`: pages and route handlers (`app/api/notes/route.ts`)
-- `lib/db.ts`: the Postgres pool and queries; `lib/notes.ts`: input validation, with tests beside it
-- `migrations/`: SQL migrations; `tests/`: database integration tests
-- `compose.yaml`, `Dockerfile`, `sh scripts/smoke.sh`, `.env.example`
-
-## How it was made
-
-`make bootstrap` (`scripts/bootstrap.mjs`) runs `create-next-app@latest --ts --app --biome --empty --no-tailwind --use-pnpm`, copies its output next to the files in this template (ours win), then patches `package.json` (scripts, a pinned pnpm), `next.config.ts` (`output: "standalone"`), `tsconfig.json` (`allowImportingTsExtensions`) and `AGENTS.md` (Next.js's own block goes first), and installs `pg`, `node-pg-migrate` and `@types/pg`. Set `CREATE_NEXT_APP_VERSION` to pin another create-next-app version. The script stops at the first problem and says what to check: a file it patches changed shape, or the finished project fails its own typecheck, lint or tests. It skips work already done, so after a fix you can simply re-run `make bootstrap`; it refuses once `node-pg-migrate` is in `package.json`. `next.config.ts` has `cacheComponents` on (the Next.js 16 default), so database reads sit inside `<Suspense>` in `app/page.tsx`.
-
-## Make it yours
-
-Replace the notes example, edit `AGENTS.md`, and delete this section. The compose file's database password is a development default: set `POSTGRES_PASSWORD` when you deploy. Add schema changes as new files in `migrations/`; do not edit ones that have run. The Postgres 18 image uses a new data directory layout; existing projects upgrading from Postgres 17 must back up the database and follow the official major-version migration process instead of changing the image tag while reusing the old volume. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo.
+After replacing the notes example, update `AGENTS.md` with the application's purpose, relevant Next.js guidance, commands, and test locations. The bootstrap script tracks the current upstream starter; the canary workflow checks it for drift.

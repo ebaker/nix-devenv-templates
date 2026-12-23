@@ -1,45 +1,54 @@
 # Nix package and modules
 
-A small flake starter for reusable packages, NixOS services and Home Manager modules. It is not a host configuration or dotfiles framework. The example package is defined once in `package/default.nix`; the NixOS service reuses that flake package by default.
+A small flake starter for reusable Nix packages, NixOS services, and Home Manager modules. The package is defined once in `package/default.nix`; the NixOS service uses that package by default. This is not a host configuration or dotfiles framework.
 
-## Initialize and work
+## Initialize
 
 ```sh
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#nix
-make init      # creates flake.lock and devenv.lock
+make init
 git add -A && git commit -m "Initialize Nix project"
 direnv allow   # or: devenv shell
 make ci
-make build
-./result/bin/hello-nix-template
 ```
 
-Generated projects must commit both lockfiles. Normal builds and CI require them and use their pinned inputs without updating them. Run `make init` deliberately after changing inputs, review the lockfile changes, and commit them. The template repository itself intentionally has no lockfiles.
+Generated projects commit both `flake.lock` and `devenv.lock`. `make init` creates them; later, run it deliberately after changing inputs, review the lockfile diff, and commit the result. Normal builds and CI require the committed locks and do not update them. The template repository itself intentionally has no generated lockfiles.
 
-The package and Home Manager module target `x86_64-linux`, `aarch64-linux`, and `aarch64-darwin`. NixOS module evaluation is Linux-only. Nixpkgs unstable has dropped `x86_64-darwin`; an Intel Mac project must pin an older supported nixpkgs release and add that system to its flake. The optional VM integration test is supported on `x86_64-linux`; it is not part of `make ci`. These platform claims describe the declared outputs; run the package workflow on each platform before treating it as verified on your machine.
+## Build and use the example
+
+```sh
+make build
+./result/bin/hello-nix-template
+nix run
+nix run .#hello
+```
+
+The package and Home Manager module declare `x86_64-linux`, `aarch64-linux`, and `aarch64-darwin` outputs. NixOS module evaluation is Linux-only. The optional VM test targets `x86_64-linux` and is not part of `make ci`. These are declared platforms; verify builds on each platform you intend to support. The current unstable nixpkgs input does not provide `x86_64-darwin`.
 
 ## Consume the package
+
+Add the project as a flake input and select its package output:
 
 ```nix
 {
   inputs.example.url = "github:YOUR-ORG/YOUR-REPO";
-  outputs = { nixpkgs, example, ... }: {
+  outputs = { example, ... }: {
     packages.x86_64-linux.default = example.packages.x86_64-linux.hello;
   };
 }
 ```
 
-Build the default or named output with `nix build` or `nix build .#hello`; run either with `nix run` or `nix run .#hello`.
+Consumers can run `nix build .#hello` or `nix run .#hello`. The default output is also available through `nix build` and `nix run`.
 
-## Import modules
+## Import the modules
 
-For NixOS, add `inputs.example.nixosModules.default` to `modules` and set `services.hello-nix-template.enable = true;`. It registers a oneshot systemd unit that runs the same package output. The module's `package` option can override that package.
+Add `inputs.example.nixosModules.default` to a NixOS configuration's `modules` list, then set `services.hello-nix-template.enable = true`. The service is opt-in, runs as a dynamic unprivileged user, and uses a read-only system view with no extra capabilities. Its `package` option can override the default package.
 
-For Home Manager, add `inputs.example.homeManagerModules.default` to `modules` and set `programs.hello-nix-template.enable = true;`. The module has a `package` option for overrides.
+Add `inputs.example.homeManagerModules.default` to a Home Manager `modules` list, then set `programs.hello-nix-template.enable = true`. Its `package` option can also be overridden.
 
-## Tests and changes
+## Checks and adapting the example
 
-`make fmt`, `make lint`, `make check`, `make build`, `make test`, and `make ci` require the committed lockfiles. They cover formatting, static analysis, output evaluation, package build/run and fast module evaluation. Linux checks evaluate the NixOS module disabled, enabled and with a package override. Home Manager uses `lib.evalModules` with a small mock declaration of `home.packages`; this verifies the module's option behavior, not integration against an installed Home Manager release. `make test-vm` runs the Linux-only NixOS VM integration test and may take longer; it is intentionally outside `make ci`.
+`make ci` runs formatting, static analysis, flake evaluation, package execution, and fast module checks. The NixOS checks cover disabled, enabled, and package-override configurations. Home Manager uses `lib.evalModules` with a small mock of `home.packages`; it checks option behavior, not integration with a full Home Manager release. `make test-vm` runs the optional Linux VM integration test separately.
 
-The example systemd service is opt-in and runs as a dynamic unprivileged user with a read-only system view and no capabilities. Replace `package/default.nix` with your executable derivation and update the service behavior, options and tests. Keep the package definition as the shared source of truth so package and module outputs do not drift. The module defaults to this flake's package build; set its `package` option when a consuming project needs a build from its own nixpkgs revision.
+Replace `package/default.nix` with your executable derivation and update the module behavior and checks to match. Keep a single package definition so package and module outputs stay aligned. The module defaults to this flake's package; use its `package` option if a consumer needs a build from its own nixpkgs revision.

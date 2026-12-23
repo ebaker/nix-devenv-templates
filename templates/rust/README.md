@@ -1,37 +1,28 @@
 # Rust
 
-A Rust binary crate using the toolchain from nixpkgs, managed by [devenv](https://devenv.sh).
+A Rust binary crate using the nixpkgs toolchain through [devenv](https://devenv.sh).
 
-## Quickstart
+## Start
 
 ```sh
+git init
+nix flake init -t github:ebaker/nix-devenv-templates#rust
 direnv allow   # or: devenv shell
-make           # lists the targets
+make ci
 ```
 
-First run creates `devenv.lock`; commit it so everyone gets the same versions. The template includes `Cargo.lock` for its binary crate; keep it committed when adding or updating dependencies. Without direnv or make, `devenv shell` and the underlying commands work the same.
+Commit the generated `devenv.lock` and the included `Cargo.lock`. Keep `Cargo.lock` committed when dependencies change.
 
-## Without Nix
+## Commands and tests
 
-Everything runs without Nix or devenv when the tools are on your `PATH`: `make` only wraps commands in `devenv shell --` if devenv is installed.
+- `make run` runs the example; `make run ARGS="-- example-arg"` passes arguments.
+- `make test` runs unit tests; add tests with the code in `src/`.
+- `make lint` runs Clippy with warnings treated as errors.
+- `make fmt` formats the crate; `make build` builds it.
+- `make ci` checks formatting, lint, tests, and build.
 
-Install Rust with `rustup` (stable, with the `clippy` and `rustfmt` components). `make` then runs plain `cargo` commands; `cargo lint` is an alias in `.cargo/config.toml`.
+The placeholder crate is named `my-project`; rename it in `Cargo.toml` when adapting the template. `cargo lint` is an alias configured in `.cargo/config.toml`. Update `AGENTS.md` with project-specific commands and conventions.
 
-## Included
+## Without devenv
 
-| | |
-|---|---|
-| rustc, cargo | from nixpkgs; the version is pinned by `devenv.lock` |
-| clippy | `cargo lint` is an alias for clippy with warnings as errors (`.cargo/config.toml`); `make ci` also checks `cargo fmt` |
-| rustfmt, rust-analyzer | `make fmt`; editor support |
-
-`make ci` runs the format check, lint, test and build.
-
-## Layout
-
-- `Cargo.toml`, `src/main.rs`: placeholder crate (rename `my-project`) with one unit test
-- `devenv.nix`: the toolchain and git hooks
-
-## Make it yours
-
-Replace the hello-world code, edit `AGENTS.md` (project description and conventions for AI agents), and delete this section. Git hooks (devenv `git-hooks`) format and lint on commit once you have entered the shell in a git repo; `.github/workflows/ci.yml` runs `make ci`.
+Install stable Rust with the `clippy` and `rustfmt` components using rustup. Make runs the same Cargo commands directly from `PATH` when devenv is not installed.

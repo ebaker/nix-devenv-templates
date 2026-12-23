@@ -1,17 +1,44 @@
-# Python
+# Python project
 
-A Python 3.15 project with a [uv](https://docs.astral.sh/uv/)-managed virtual environment, pytest, Ruff, and ty, managed with [devenv](https://devenv.sh).
+A Python project with a [uv](https://docs.astral.sh/uv/)-managed virtual environment, pytest, Ruff and ty, set up with [devenv](https://devenv.sh).
 
-## Start
+Created from the [`python` template](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/python) in nix-devenv-templates.
+
+## Set up from the template
+
+> [!NOTE]
+> One-time steps for whoever creates the project. Delete this section afterwards.
 
 ```sh
+mkdir my-project && cd my-project
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#python
+make ci
+```
+
+1. Commit the template files together with the generated `devenv.lock`.
+2. Replace `hello.py` and `test_hello.py` with your code and tests, and the title and description above with your project's.
+3. Update `AGENTS.md` with the project's purpose, commands and conventions.
+
+## Requirements
+
+[Nix and devenv](https://devenv.sh/getting-started/), and optionally [direnv](https://direnv.net). To work without Nix, see [Without devenv](#without-devenv).
+
+## Get started
+
+```sh
 direnv allow   # or: devenv shell
 make ci
 ```
 
-Commit the generated `devenv.lock`. Nix provides Python; uv installs the packages listed in `pyproject.toml` from the committed `uv.lock` each time the shell starts.
+Nix provides Python; uv installs the packages listed in `pyproject.toml` from the committed `uv.lock` each time the shell starts. `make` targets enter devenv on their own when it is installed.
+
+## Commands
+
+- `make test` runs pytest. Use `make test ARGS="-k name"` to select tests.
+- `make lint` checks Ruff lint and formatting; `make format` applies fixes.
+- `make typecheck` runs ty; `make ci` runs the lock check, lint, typecheck and tests.
+- `python hello.py` runs the example.
 
 ## Dependencies
 
@@ -19,20 +46,18 @@ Commit the generated `devenv.lock`. Nix provides Python; uv installs the package
 - After editing `pyproject.toml` by hand, run `uv lock` (or `make lock`).
 - Commit `pyproject.toml` and `uv.lock` together. `make ci` starts with `uv lock --check` and fails if the lock is stale. Locally, entering the shell re-locks a stale `uv.lock`, so the change shows up in `git status`; CI sets `UV_LOCKED=1` so it fails instead.
 
-## Commands and tests
+## Project layout
 
-- `make test` runs pytest. Use `make test ARGS="-k name"` to select tests.
-- `make lint` checks Ruff lint and formatting; `make format` applies fixes.
-- `make typecheck` runs ty; `make ci` runs the lock check, lint, typecheck, and tests.
-- `python hello.py` runs the example.
-
-The starter code is in `hello.py` and `test_hello.py`. Add behavior tests alongside the code or in dedicated test modules, and update `AGENTS.md` with project-specific commands and conventions.
+- `hello.py`, `test_hello.py`: the example code and its tests. Add behavior tests beside the code or in dedicated test modules.
+- `pyproject.toml`, `uv.lock`: dependencies and tool settings.
+- `devenv.nix`, `devenv.yaml`: the development environment and git hooks.
+- `.python-version`: the Python version, for tools outside devenv.
 
 ## Without devenv
 
 Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point.
 
-- Python 3.15: `.python-version` names it, and uv reads it (pyenv and mise can too).
+- Python: the version in `.python-version`, which uv reads (pyenv and mise can too).
 - [uv](https://docs.astral.sh/uv/), then Ruff and ty with `uv tool install ruff ty`.
 
 ```sh
@@ -42,25 +67,14 @@ uv sync --locked          # create .venv from uv.lock
 make ci
 ```
 
-`uv sync` uses an installed Python 3.15, or downloads one; set `UV_PYTHON_DOWNLOADS=never` to require an installed one. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
+`uv sync` uses an installed Python of that version, or downloads one; set `UV_PYTHON_DOWNLOADS=never` to require an installed one. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
 
 The Python version is set in `devenv.nix` (`languages.python.package`) and `.python-version`; change them together, along with `requires-python` in `pyproject.toml`.
 
 ### CI without Nix
 
-The generated `.github/workflows/ci.yml` uses devenv. A job with the regular installers instead runs the same steps:
+The generated `.github/workflows/ci.yml` uses devenv. A job without Nix runs the same steps with the regular installers:
 
-```yaml
-jobs:
-  ci:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
-      - run: pip install uv
-      - run: uv tool install ruff ty && uv tool dir --bin >> "$GITHUB_PATH"
-      - run: UV_PYTHON_DOWNLOADS=never uv sync --locked
-      - run: . .venv/bin/activate && make ci
-```
+1. `actions/setup-python` with `python-version-file: .python-version`.
+2. `pip install uv`, then `uv tool install ruff ty`, and add `uv tool dir --bin` to `PATH`.
+3. `UV_PYTHON_DOWNLOADS=never uv sync --locked`, then `. .venv/bin/activate && make ci`.

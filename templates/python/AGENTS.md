@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 <!-- One or two sentences: what it does and who it is for. -->
 
-Python 3.15 from Nix, with packages managed by uv (`pyproject.toml` + `uv.lock`) through devenv.
+Python from Nix (version in `devenv.nix` and `.python-version`), with packages managed by uv (`pyproject.toml` + `uv.lock`) through devenv.
 
 ## Environment
 

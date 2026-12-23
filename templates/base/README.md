@@ -1,19 +1,38 @@
 # Base project
 
-A minimal [devenv](https://devenv.sh) project with shared editor settings, Git hooks, and CI. Start here when you want to choose and configure the language toolchain yourself.
+A minimal [devenv](https://devenv.sh) project with shared editor settings, Git hooks and CI, and no language yet. Start here when you want to choose and configure the toolchain yourself.
 
-## Start
+Created from the [`base` template](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/base) in nix-devenv-templates.
 
-Initialize an empty directory with this template, then enter the environment:
+## Set up from the template
+
+> [!NOTE]
+> One-time steps for whoever creates the project. Delete this section afterwards.
 
 ```sh
+mkdir my-project && cd my-project
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#base
 direnv allow   # or: devenv shell
 make           # list targets
 ```
 
-The first devenv shell creates `devenv.lock`; commit it with the project. This starter has no application code or checks yet: `make ci` prints a reminder until you add them, and `make hooks` runs the devenv git hooks (Nix formatting, whitespace, merge markers) over all files. The generated CI workflow runs both.
+1. Commit the template files together with the generated `devenv.lock`.
+2. [Add a language](#add-a-language), and replace the title and description above with your project's.
+3. Update `AGENTS.md` with the project's purpose, commands and test locations.
+
+## Requirements
+
+[Nix and devenv](https://devenv.sh/getting-started/), and optionally [direnv](https://direnv.net). To work without Nix, see [Without devenv](#without-devenv).
+
+## Get started
+
+```sh
+direnv allow   # or: devenv shell
+make ci
+```
+
+This starter has no application code or checks yet: `make ci` prints a reminder until you add them. `make hooks` runs the devenv git hooks (Nix formatting, whitespace, merge markers) over all files. The generated CI workflow runs both.
 
 ## Add a language
 
@@ -22,10 +41,16 @@ Projects grown from this template should stay usable by collaborators and CI job
 1. Enable the toolchain in `devenv.nix` (see [devenv's languages](https://devenv.sh/languages/)).
 2. Put the build, lint, format and test commands in Makefile targets that call the tools directly (`$(RUN) <tool> ...`), and add them to `ci`. Replace the placeholder `format` and `ci` recipes.
 3. Add the ecosystem's standard version file (`.python-version`, `.nvmrc`, `rust-toolchain.toml`, `global.json`, ...) with the version `devenv.nix` uses, and change both together.
-4. Write a "Without devenv" section in this README listing the tools and versions a collaborator installs, and the commands to run before `make ci`.
+4. Write a "Without devenv" section in this README naming the tools, the file that sets each version, and the commands to run before `make ci`.
 5. Optionally enable the tool's hook in `git-hooks.hooks` too, for feedback on commit. Hooks are a devenv convenience; never make a check exist only as a hook.
 
-Update `AGENTS.md` with the project purpose, commands, and test locations. The `python`, `typescript` and `rust` templates are worked examples.
+The [`python`](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/python), [`typescript`](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/typescript) and [`rust`](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/rust) templates are worked examples.
+
+## Project layout
+
+- `Makefile`: the project's commands; `ci` is what CI runs.
+- `devenv.nix`, `devenv.yaml`: the development environment and git hooks.
+- `.github/workflows/ci.yml`: CI, which runs `make ci` and `make hooks` in devenv.
 
 ## Without devenv
 

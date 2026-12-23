@@ -2,7 +2,9 @@
 
 This add-on lets an existing project keep SOPS-encrypted app configuration in Git and provide decrypted values to one child command with `sops exec-env`. It does not decrypt secrets when the devenv shell starts, and it does not configure NixOS runtime secrets.
 
-## Apply to a project
+Added from the [`secrets` add-on](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/secrets) in nix-devenv-templates.
+
+## Add it to a project
 
 From the root of an initialized project that already uses devenv:
 

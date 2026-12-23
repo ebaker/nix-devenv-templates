@@ -2,7 +2,9 @@
 
 This add-on provides ShellCheck and shfmt in the project's devenv shell. It works with any host template and keeps the host's Makefile, CI workflow, and other shared files intact.
 
-## Initialize and import
+Added from the [`shell-addon` add-on](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/shell-addon) in nix-devenv-templates.
+
+## Add it to a project
 
 From the project root, initialize the add-on from the same template source used for the host project:
 
@@ -44,7 +46,9 @@ ci: shell-check
 
 Adapt the paths and dialect to the project's scripts. Keep the Makefile as a command wrapper; the tools are supplied by the imported devenv module.
 
-Without devenv, install ShellCheck and shfmt with the system package manager. The same Make targets work when both tools are on `PATH`; the add-on is only needed to provide them through Nix.
+## Without devenv
+
+Install ShellCheck and shfmt with the system package manager. The same Make targets work when both tools are on `PATH`; the add-on is only needed to provide them through Nix.
 
 ## Guidance for scripts and agents
 

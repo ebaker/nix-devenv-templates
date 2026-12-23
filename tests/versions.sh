@@ -53,10 +53,6 @@ pnpm="$(echo "$range" | sed -nE 's/^>=([0-9]+)\.0\.0 <([0-9]+)\.0\.0$/\1/p')"
 for d in typescript-vite typescript-nextjs; do
   expect "$d/scripts/bootstrap.mjs pnpm range" "$range" "$(grep -oE 'version: ">=[0-9.]+ <[0-9.]+"' $t/$d/scripts/bootstrap.mjs | sed -E 's/version: "(.*)"/\1/')"
 done
-# The README "Without devenv" install sentence: "Node NN and pnpm NN"
-for d in typescript typescript-vite typescript-nextjs; do
-  all_match "$d/README.md \"Node N and pnpm N\"" "$node $pnpm" $t/$d/README.md 'Node [0-9]+ and pnpm [0-9]+' 's/Node ([0-9]+) and pnpm ([0-9]+)/\1 \2/'
-done
 all_match "check.yml native job pnpm" "$pnpm" .github/workflows/check.yml 'pnpm@[0-9]+' 's/pnpm@//'
 
 # Rust: devenv uses the nixpkgs stable toolchain, so rust-toolchain.toml names the stable channel

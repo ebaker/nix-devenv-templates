@@ -27,7 +27,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 ## Conventions
 
 - Route handlers live in `app/api/`, database code in `lib/db.ts`, pure logic in `lib/` with a `.test.ts` beside it (tests import with the `.ts` extension and need no database).
-- Database code is in `lib/db.ts`; the schema lives only in `migrations/`. Postgres 18+ stores its cluster under `/var/lib/postgresql`; major-version upgrades need a backup and the documented migration process, not just an image-tag change. Tests that need the database go in `tests/` (`*.test.ts`), unit tests beside the code in `lib/`.
+- Database code is in `lib/db.ts`; the schema lives only in `migrations/`. The Postgres image is pinned in `compose.yaml` and its volume mounts `/var/lib/postgresql`; major-version upgrades need a backup and the documented migration process, not just an image-tag change. Tests that need the database go in `tests/` (`*.test.ts`), unit tests beside the code in `lib/`.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works; for API or database changes also run `make test-db` and `make up && make smoke`. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 

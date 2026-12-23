@@ -135,37 +135,37 @@
         python = {
           path = ./templates/python;
           welcomeText = ''
-            Python 3.15 with a uv-managed venv, ruff, ty and pytest.
+            Python with a uv-managed venv, ruff, ty and pytest.
 
             - `direnv allow` (or `devenv shell`): uv installs the packages from `uv.lock`
             - `uv add <pkg>` adds a dependency; commit `pyproject.toml` and `uv.lock` together
             - `make` lists the targets
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Python 3.15 + uv (pyproject.toml, uv.lock) + ruff + ty + pytest";
+          description = "Python + uv (pyproject.toml, uv.lock) + ruff + ty + pytest";
         };
         godot-dotnet = {
           path = ./templates/godot-dotnet;
           welcomeText = ''
-            Godot 4.8 Mono and .NET 10, 2dog xUnit tests, and Windows, Linux and macOS export presets.
+            Godot (.NET build) with C#, 2dog xUnit tests, and Windows, Linux and macOS export presets.
 
             - `direnv allow` (or `devenv shell`)
             - `make` lists the targets: `godot-import`, `build`, `test`, `lint`, `godot-export`
             - `make ci` checks formatting, builds, imports assets and runs tests
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Godot 4.8 (Mono) with .NET 10 SDK, 2dog xUnit, export templates, headless import/export";
+          description = "Godot (.NET build) with C#, 2dog xUnit, export presets, headless import/export";
         };
         typescript = {
           path = ./templates/typescript;
           welcomeText = ''
-            Node 26 LTS, pnpm and TypeScript.
+            Node, pnpm and TypeScript.
 
             - `direnv allow` (or `devenv shell`)
             - `make` lists the targets
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Node 26 LTS + pnpm + TypeScript";
+          description = "Node + pnpm + TypeScript";
         };
         typescript-vite = {
           path = ./templates/typescript-vite;

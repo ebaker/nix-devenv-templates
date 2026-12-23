@@ -116,8 +116,8 @@ try {
   );
   pkg.devDependencies.typescript = "7.1.2";
   pkg.name = "my-project";
-  // Pin pnpm by major in devEngines (pnpm records the exact version in pnpm-lock.yaml); keep in step with README
-  // and tests/versions.sh. An exact packageManager for the running pnpm major is replaced by the range.
+  // Pin pnpm by major in devEngines (pnpm records the exact version in pnpm-lock.yaml); keep in step with
+  // tests/versions.sh. An exact packageManager for the running pnpm major is replaced by the range.
   const pnpmMajor = pnpmPin.version.match(/^>=(\d+)\./)[1];
   if (
     pkg.packageManager !== undefined &&

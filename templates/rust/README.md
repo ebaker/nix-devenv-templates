@@ -1,27 +1,55 @@
-# Rust
+# Rust project
 
-A Rust binary crate using the nixpkgs toolchain through [devenv](https://devenv.sh).
+A Rust binary crate with Clippy and rustfmt, using the nixpkgs stable toolchain through [devenv](https://devenv.sh).
 
-## Start
+Created from the [`rust` template](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/rust) in nix-devenv-templates.
+
+## Set up from the template
+
+> [!NOTE]
+> One-time steps for whoever creates the project. Delete this section afterwards.
 
 ```sh
+mkdir my-project && cd my-project
 git init
 nix flake init -t github:ebaker/nix-devenv-templates#rust
+make ci
+```
+
+1. Commit the template files, including `Cargo.lock`, together with the generated `devenv.lock`.
+2. Rename the placeholder crate `my-project` in `Cargo.toml`, replace `src/main.rs`, and replace the title and description above with your project's.
+3. Update `AGENTS.md` with the project's purpose, commands and conventions.
+
+## Requirements
+
+[Nix and devenv](https://devenv.sh/getting-started/), and optionally [direnv](https://direnv.net). To work without Nix, see [Without devenv](#without-devenv).
+
+## Get started
+
+```sh
 direnv allow   # or: devenv shell
 make ci
 ```
 
-Commit the generated `devenv.lock` and the included `Cargo.lock`. Keep `Cargo.lock` committed when dependencies change.
+`make` targets enter devenv on their own when it is installed. Keep `Cargo.lock` committed when dependencies change.
 
-## Commands and tests
+## Commands
 
-- `make run` runs the example; `make run ARGS="-- example-arg"` passes arguments.
+- `make run` runs the program; `make run ARGS="-- example-arg"` passes arguments.
 - `make test` runs unit tests; add tests with the code in `src/`.
-- `make lint` runs Clippy with warnings treated as errors.
-- `make format` formats the crate; `make build` builds it.
-- `make ci` checks formatting, lint, tests, and build. Unlike the other templates, `make lint` runs only Clippy, so formatting has its own `make format-check` target.
+- `make lint` runs Clippy with warnings treated as errors. Formatting has its own targets: `make format` applies it and `make format-check` checks it.
+- `make build` builds the crate.
+- `make ci` checks formatting, lint, tests and build.
 
-The placeholder crate is named `my-project`; rename it in `Cargo.toml` when adapting the template. `cargo lint` is an alias configured in `.cargo/config.toml`. Update `AGENTS.md` with project-specific commands and conventions.
+`cargo lint` is an alias configured in `.cargo/config.toml`.
+
+## Project layout
+
+- `src/main.rs`: the program and its unit tests.
+- `Cargo.toml`, `Cargo.lock`: the crate and its locked dependencies.
+- `.cargo/config.toml`: cargo aliases.
+- `devenv.nix`, `devenv.yaml`: the development environment and git hooks.
+- `rust-toolchain.toml`: the toolchain channel and components, for rustup outside devenv.
 
 ## Without devenv
 
@@ -38,14 +66,4 @@ Git hooks come from devenv, so without it there are none: run `make ci` before p
 
 ### CI without Nix
 
-The generated `.github/workflows/ci.yml` uses devenv. GitHub's runners include rustup, so a job without Nix runs the same steps:
-
-```yaml
-jobs:
-  ci:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: rustup toolchain install
-      - run: make ci
-```
+The generated `.github/workflows/ci.yml` uses devenv. GitHub's runners include rustup, so a job without Nix checks out the code and runs `rustup toolchain install`, then `make ci`.

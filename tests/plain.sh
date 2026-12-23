@@ -28,9 +28,11 @@ case "$t" in
     unstable=github:NixOS/nixpkgs/nixpkgs-unstable
     args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#git "$unstable#dotnet-sdk_10" "$unstable#godot_4_8-mono" "$unstable#xdg-user-dirs")
     # What a distro install provides: Godot under a name other than `godot` (README: set GODOT_BIN),
-    # and fontconfig in the system library path, which 2dog's embedded engine loads.
+    # and fontconfig and ICU in the system library path, which 2dog's embedded engine and .NET load.
     export GODOT_BIN=godot-mono DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
-    LD_LIBRARY_PATH="$(nix build --no-link --print-out-paths "$unstable#fontconfig.lib")/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    for lib in fontconfig.lib icu; do
+      LD_LIBRARY_PATH="$(nix build --no-link --print-out-paths "$unstable#$lib" | head -n1)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    done
     export LD_LIBRARY_PATH
     ;;
   *) echo "no plain test for: $t" >&2; exit 2 ;;

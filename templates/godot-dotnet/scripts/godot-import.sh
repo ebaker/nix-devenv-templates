@@ -26,7 +26,8 @@ errors="$(awk '
 ' "$log")"
 if [ -n "$errors" ]; then
   grep -E '^(ERROR|WARNING):' "$log" >&2
-  echo "godot-import: import failed (Godot exit status: $status)" >&2
+  echo "godot-import: import failed (Godot exit status: $status); last lines of its log:" >&2
+  tail -n 40 "$log" >&2
   exit 1
 fi
 

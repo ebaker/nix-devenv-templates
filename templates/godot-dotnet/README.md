@@ -67,7 +67,7 @@ Collaborators and CI jobs without Nix install the tools themselves; Make then ru
 - The .NET SDK that `global.json` names (that feature band or a later one). Use Microsoft's installer or `dotnet-install` script, or your package manager.
 - Godot, .NET build, of the version in `project.godot` (`config/features`). Set `GODOT_BIN` if the executable is not named `godot`, for example `export GODOT_BIN=godot-mono`. Export templates for that version are only needed for `make godot-export`, not for `make ci`.
 - GNU `timeout` (`gtimeout` on macOS, from coreutils).
-- Linux: `fontconfig` and `xdg-user-dirs`, from the distribution's packages.
+- Linux: `fontconfig`, ICU (`libicu`) and `xdg-user-dirs`, from the distribution's packages.
 
 ```sh
 make ci

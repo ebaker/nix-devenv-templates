@@ -64,7 +64,7 @@ The 2dog tests live in `Game.xunit/`; put the scene fixtures they load in `test_
 
 Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH` on Linux and macOS, and `make ci` is the same entry point.
 
-- The .NET SDK that `global.json` names (that feature band or a later one). Use Microsoft's installer or `dotnet-install` script, or your package manager.
+- The .NET SDK that `global.json` names (that feature band or a later one). Use Microsoft's installer or `dotnet-install` script, or your package manager. If .NET is not in a standard location (for example after `dotnet-install`), set `DOTNET_ROOT` to its directory so Godot can load it.
 - Godot, .NET build, of the version in `project.godot` (`config/features`). Set `GODOT_BIN` if the executable is not named `godot`, for example `export GODOT_BIN=godot-mono`. Export templates for that version are only needed for `make godot-export`, not for `make ci`.
 - GNU `timeout` (`gtimeout` on macOS, from coreutils).
 - Linux: `fontconfig`, ICU (`libicu`) and `xdg-user-dirs`, from the distribution's packages.

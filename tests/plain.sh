@@ -34,6 +34,10 @@ case "$t" in
       LD_LIBRARY_PATH="$(nix build --no-link --print-out-paths "$unstable#$lib" | head -n1)/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     done
     export LD_LIBRARY_PATH
+    # Godot's embedded .NET host finds the runtime through DOTNET_ROOT or a standard install location
+    # (/usr/share/dotnet, /usr/lib/dotnet); the Nix SDK is in neither, as with Microsoft's dotnet-install script.
+    DOTNET_ROOT="$(nix build --no-link --print-out-paths "$unstable#dotnet-sdk_10.unwrapped")/share/dotnet"
+    export DOTNET_ROOT
     ;;
   *) echo "no plain test for: $t" >&2; exit 2 ;;
 esac

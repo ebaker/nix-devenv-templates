@@ -1,3 +1,7 @@
+<p align="center">
+  <img src=".github/readme-banner.png" alt="Nix devenv templates: built for humans, ready for agents. Every project runs the same make ci locally and in CI." width="100%">
+</p>
+
 # nix-devenv-templates
 
 Project templates for [devenv](https://devenv.sh). Built for humans. Ready for agents.

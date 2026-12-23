@@ -108,7 +108,7 @@ This covers every template except `nix`, which packages software with Nix and ne
 | Platform | Tested in CI |
 |---|---|
 | Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without devenv |
-| macOS on Apple Silicon | Every template except `godot-dotnet`, and the shell add-on; no Docker-backed tests, `compose` only without devenv, and the `secrets` and Playwright add-ons are not run |
+| macOS on Apple Silicon | Every template and the shell add-on; no Docker-backed tests, `compose` only without devenv, `godot-dotnet` only with devenv, and the `secrets` and Playwright add-ons are not run |
 | Linux aarch64 | Declared in the templates, not run in CI |
 | WSL 2 | Works as Linux, not run in CI |
 

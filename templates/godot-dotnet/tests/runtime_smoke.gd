@@ -11,6 +11,15 @@ func _run_smoke_test() -> void:
 		_fail("No main scene is configured in project.godot.")
 		return
 
+	# Imported resources only load after `make godot-import`; the project icon is one.
+	var icon_path := str(ProjectSettings.get_setting("application/config/icon", ""))
+	var icon: Texture2D = null
+	if not icon_path.is_empty():
+		icon = load(icon_path) as Texture2D
+	if icon == null or icon.get_width() == 0:
+		_fail("Could not load the imported project icon: " + icon_path)
+		return
+
 	var main_scene := load(main_scene_path) as PackedScene
 	if main_scene == null:
 		_fail("Could not load the configured main scene: " + main_scene_path)

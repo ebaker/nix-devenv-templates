@@ -53,9 +53,6 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright, shell-addon, overlay-python-playwright, overlay-playwright-both]
         exclude:
-          # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
-          - os: macos-latest
-            template: godot-dotnet
           # Keep the secrets hook integration test to one platform job.
           - os: macos-latest
             template: secrets
@@ -112,7 +109,7 @@ jobs:
         os: [ubuntu-latest, macos-latest]
         template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
         exclude:
-          # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
+          # tests/plain.sh stands in for a Linux distro install of Godot (fontconfig via LD_LIBRARY_PATH)
           - os: macos-latest
             template: godot-dotnet
     runs-on: ${{ matrix.os }}

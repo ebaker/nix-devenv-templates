@@ -9,10 +9,13 @@ OVERLAYS  := overlay-python-playwright overlay-playwright-both
 T         ?= python
 
 .DEFAULT_GOAL := help
-.PHONY: help check lint format init-test test test-all test-plain
+.PHONY: help check lint format init-test test test-all test-plain hooks commit-check
+# convco from the nixpkgs revision this repo's flake.lock pins
+CONVCO    := nix --option warn-dirty false run --inputs-from . nixpkgs\#convco --
+RANGE     ?= origin/main..HEAD
 
 help: ## List the targets
-	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
 check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	@for t in $(TEMPLATES); do \
@@ -37,6 +40,14 @@ lint: ## Check Nix formatting, statix, deadnix, ShellCheck, the CI workflows, te
 
 format: ## Format the Nix files
 	nix fmt
+
+hooks: ## Install this repo's commit-msg hook, which checks Conventional Commits with convco
+	printf '%s\n' '#!/bin/sh' '# Installed by make hooks: commit messages follow Conventional Commits' \
+	  'exec nix --option warn-dirty false run --inputs-from . nixpkgs#convco -- check --from-stdin --strip <"$$1"' >.git/hooks/commit-msg
+	chmod +x .git/hooks/commit-msg
+
+commit-check: ## Check commit messages are Conventional Commits (RANGE=<rev-range>, default origin/main..HEAD)
+	$(CONVCO) check $(RANGE)
 
 init-test: ## nix flake init each template and check the files (git add new files first)
 	tests/flake-init.sh

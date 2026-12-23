@@ -12,6 +12,7 @@ These are the templates I use to start projects with coding agents. Use them as 
 - **Nix optional for collaborators.** Creating a project uses Nix, but after that anyone can install the usual tools for the language and run the same `make ci`. See [Without Nix](#without-nix).
 - **Ready for coding agents.** Each project ships an `AGENTS.md` (and a `CLAUDE.md` pointing to it) with its commands, conventions and test locations.
 - **Pinned and reproducible.** Tool versions are set in `devenv.nix` and the ecosystem's version file, and a check keeps them in agreement. Generated projects commit their lockfiles.
+- **Conventional Commits.** Commit messages are checked by a devenv hook as you commit and again in CI.
 - **Safe defaults.** Servers and published ports bind to localhost; deleting data is a separate, clearly named target.
 - **Tested.** CI initializes every template and runs its real workflow on Linux and macOS, with and without devenv.
 
@@ -127,6 +128,8 @@ This covers every template except `nix`, which packages software with Nix and ne
 | `make test T=<name>` | Run one template's workflow in a disposable project |
 | `make test-all` | Run every template and add-on workflow |
 | `make test-plain T=<name>` | Run a template's `make ci` without devenv |
+| `make hooks` | Install the commit-msg hook that checks Conventional Commits |
+| `make commit-check` | Check commit messages, by default those not yet on `origin/main` |
 
 Docker-backed tests can be skipped with `SKIP_DOCKER=1`; the optional NixOS VM test runs with `RUN_NIXOS_VM=1 make test T=nix`. Conventions, and the steps for adding a template, are in [AGENTS.md](AGENTS.md).
 

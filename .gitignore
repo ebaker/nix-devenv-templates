@@ -13,12 +13,6 @@
 .idea/
 *.iml
 
-# Nix, devenv, direnv and local secrets
-.devenv*
-devenv.local.nix
-devenv.local.yaml
-.direnv/
-.pre-commit-config.yaml
-result
+# Local secrets (templates carry their own .gitignore for devenv and build output)
 .env
 !.env.example

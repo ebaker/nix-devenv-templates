@@ -1,20 +1,23 @@
 # nix-devenv-templates
 
-Project templates for [devenv](https://devenv.sh) that coding agents and people can build, lint and test with one command.
+Project templates for [devenv](https://devenv.sh). Built for humans. Ready for agents.
 
 [![check](https://github.com/ebaker/nix-devenv-templates/actions/workflows/check.yml/badge.svg)](https://github.com/ebaker/nix-devenv-templates/actions/workflows/check.yml)
 
-These are the templates I use to start projects with coding agents. Use them as they are, or borrow the parts you like.
+These are the templates I use to start projects with coding agents. I made them because agents left to themselves do things a little differently each time, and they install tools wherever they can. I want them to install what a project needs, just not on my system or in my user account. Here every tool comes from the project's `devenv.nix`, and every check runs through the same `make ci`.
+
+Use them as they are, or borrow the parts you like.
 
 ## Why these templates
 
 - **One entry point.** Every project has `make ci`, which runs the same checks on your machine and in CI.
 - **Nix optional for collaborators.** Creating a project uses Nix, but after that anyone can install the usual tools for the language and run the same `make ci`. See [Without Nix](#without-nix).
 - **Ready for coding agents.** Each project ships an `AGENTS.md` (and a `CLAUDE.md` pointing to it) with its commands, conventions and test locations.
+- **Installs stay in the project.** Tools come from the project's `devenv.nix`, not your system or user account, so an agent can add what it needs without touching the rest of your machine.
 - **Pinned and reproducible.** Tool versions are set in `devenv.nix` and the ecosystem's version file, and a check keeps them in agreement. Generated projects commit their lockfiles.
 - **Conventional Commits.** Commit messages are checked by a devenv hook as you commit and again in CI.
 - **Safe defaults.** Servers and published ports bind to localhost; deleting data is a separate, clearly named target.
-- **Tested.** CI initializes every template and runs its real workflow on Linux and macOS, with and without devenv.
+- **Tested.** CI initializes every template and runs its real workflow on Linux and macOS, and without devenv on Linux.
 
 ## Quick start
 

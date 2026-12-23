@@ -59,10 +59,11 @@ Nix provides Python; uv installs the packages listed in `pyproject.toml` from th
 Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point.
 
 - Python: the version in `.python-version`, which uv reads (pyenv and mise can too).
-- [uv](https://docs.astral.sh/uv/), then Ruff and ty with `uv tool install ruff ty`.
+- [uv](https://docs.astral.sh/uv/), then Ruff and ty with `uv tool install ruff` and `uv tool install ty`.
 
 ```sh
-uv tool install ruff ty
+uv tool install ruff
+uv tool install ty
 uv sync --locked          # create .venv from uv.lock
 . .venv/bin/activate
 make ci
@@ -79,5 +80,5 @@ Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`c
 The generated `.github/workflows/ci.yml` uses devenv. A job without Nix runs the same steps with the regular installers:
 
 1. `actions/setup-python` with `python-version-file: .python-version`.
-2. `pip install uv`, then `uv tool install ruff ty`, and add `uv tool dir --bin` to `PATH`.
+2. `pip install uv`, then `uv tool install ruff` and `uv tool install ty`, and add `uv tool dir --bin` to `PATH`.
 3. `UV_PYTHON_DOWNLOADS=never uv sync --locked`, then `. .venv/bin/activate && make ci`.

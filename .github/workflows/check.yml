@@ -149,7 +149,7 @@ jobs:
         working-directory: ${{ runner.temp }}/project
         run: |
           pip install uv
-          uv tool install ruff ty && uv tool dir --bin >> "$GITHUB_PATH"
+          uv tool install ruff && uv tool install ty && uv tool dir --bin >> "$GITHUB_PATH"
       - if: matrix.template == 'python'
         working-directory: ${{ runner.temp }}/project
         run: |

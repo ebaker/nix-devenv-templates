@@ -12,6 +12,9 @@ trap 'rm -rf "$tmp"' EXIT
 
 cd "$project"
 git init -q .
+# CI runners have no global git identity; the hook tests below commit with hooks enabled
+git config user.name test
+git config user.email test@example.com
 nix flake init -t "$root#base" >/dev/null
 
 # Applying the add-on must leave shared project files intact.

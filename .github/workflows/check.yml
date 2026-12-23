@@ -107,11 +107,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
-        exclude:
-          # tests/plain.sh stands in for a Linux distro install of Godot (fontconfig via LD_LIBRARY_PATH)
-          - os: macos-latest
-            template: godot-dotnet
+        # godot-dotnet runs in the native job instead, with Microsoft's .NET and Godot's own release
+        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -126,7 +123,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [python, typescript, rust]
+        template: [python, typescript, rust, godot-dotnet]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -172,4 +169,46 @@ jobs:
         run: |
           rustup --version
           rustup toolchain install
+          make ci
+
+      # Godot's official .NET build for the version in project.godot (config/features), cached between runs
+      - if: matrix.template == 'godot-dotnet'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: templates/godot-dotnet/global.json
+      - if: matrix.template == 'godot-dotnet'
+        id: godot
+        run: |
+          version="$(sed -nE 's/^config\/features=PackedStringArray\("([0-9.]+)".*/\1/p' templates/godot-dotnet/project.godot)"
+          [ -n "$version" ] || { echo "no Godot version in project.godot config/features" >&2; exit 1; }
+          echo "name=Godot_v$version-stable_mono_linux_x86_64" >> "$GITHUB_OUTPUT"
+          echo "tag=$version-stable" >> "$GITHUB_OUTPUT"
+      - if: matrix.template == 'godot-dotnet'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: ${{ steps.godot.outputs.name }}
+      - if: matrix.template == 'godot-dotnet'
+        env:
+          NAME: ${{ steps.godot.outputs.name }}
+          TAG: ${{ steps.godot.outputs.tag }}
+        run: |
+          if [ ! -d ~/godot/"$NAME" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/godot.zip" "https://github.com/godotengine/godot/releases/download/$TAG/$NAME.zip"
+            mkdir -p ~/godot
+            unzip -q "$RUNNER_TEMP/godot.zip" -d ~/godot
+          fi
+          bin="$(find ~/godot/"$NAME" -maxdepth 1 -type f -name 'Godot_v*' | head -n1)"
+          [ -x "$bin" ] || { echo "no Godot binary in ~/godot/$NAME" >&2; exit 1; }
+          echo "GODOT_BIN=$bin" >> "$GITHUB_ENV"
+          # README "Without devenv" (Linux): fontconfig, ICU and xdg-user-dirs from the distribution
+          sudo apt-get update -q && sudo apt-get install -yq fontconfig libicu-dev xdg-user-dirs
+      - if: matrix.template == 'godot-dotnet'
+        working-directory: ${{ runner.temp }}/project
+        env:
+          DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+          DOTNET_NOLOGO: "1"
+        run: |
+          dotnet --version
+          "$GODOT_BIN" --version
           make ci

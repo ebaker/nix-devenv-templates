@@ -26,9 +26,10 @@ matrix="$(job_matrix test)"
 same "check.yml test matrix (plus compose-runtime)" "$(echo "$TEMPLATES $ADDONS $OVERLAYS" | sorted)" "$(echo "$matrix compose" | sorted)"
 
 # Every standalone template except nix (Nix packaging by design) passes `make ci` without devenv:
-# tests/plain.sh has a case for it and the check.yml plain job runs it
+# tests/plain.sh has a case for it, and CI runs it in the plain job (tools from Nix standing in for a
+# system install) or the native job (the regular installers)
 plain_expected="$(echo "$TEMPLATES" | sorted | grep -vx nix)"
-same "check.yml plain matrix" "$plain_expected" "$(job_matrix plain)"
+same "check.yml plain and native matrices" "$plain_expected" "$(printf '%s\n%s\n' "$(job_matrix plain)" "$(job_matrix native)" | sort -u)"
 plain_cases="$(sed -n 's/^  \([a-z|][a-z| -]*\))\( .*\)\{0,1\}$/\1/p' tests/plain.sh | tr -d ' ' | tr '|' '\n' | sorted)"
 same "tests/plain.sh cases" "$plain_expected" "$plain_cases"
 

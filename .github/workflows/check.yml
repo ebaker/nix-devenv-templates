@@ -51,34 +51,45 @@ jobs:
       - run: make check
       - run: make init-test
 
-  test:
+  # Each template's real workflow with Nix and devenv (tests/run.sh), one job per template on Linux
+  with-devenv:
     needs: lint
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright, shell-addon, overlay-python-playwright, overlay-playwright-both]
-        exclude:
-          # Keep the secrets hook integration test to one platform job.
-          - os: macos-latest
-            template: secrets
-          # The Nix-packaged Chromium add-on is exercised on Linux only.
-          - os: macos-latest
-            template: typescript-addon-playwright
-          # Keep browser bundle integration tests to one platform job.
-          - os: macos-latest
-            template: python-addon-playwright
-          # Overlays combine the Playwright add-ons, so they share those add-ons' Linux-only scope.
-          - os: macos-latest
-            template: overlay-python-playwright
-          - os: macos-latest
-            template: overlay-playwright-both
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
       - name: Format, lint, build and test the template
         run: make test T=${{ matrix.template }}
+
+  # The same on macOS, in one job: macOS runners are scarce, so the templates run one after another
+  # on one machine (sharing its Nix store) instead of queueing for one machine each. Every template
+  # runs even after a failure; the job fails at the end and lists them. Not run here: secrets (one
+  # platform is enough for its hook test), the Playwright add-ons and overlays (Nix-packaged browsers
+  # are exercised on Linux), and compose (Docker).
+  with-devenv-macos:
+    needs: lint
+    runs-on: macos-latest
+    env:
+      TEMPLATES: base nix python typescript typescript-vite typescript-nextjs rust godot-dotnet shell-addon
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+      - name: Format, lint, build and test each template
+        run: |
+          failed=()
+          for t in $TEMPLATES; do
+            echo "::group::$t"
+            make test T="$t" || failed+=("$t")
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::Failed on macOS: ${failed[*]}"
+            exit 1
+          fi
 
   nextjs-docker:
     needs: lint
@@ -107,29 +118,15 @@ jobs:
       - name: Run isolated Compose runtime test (Docker required)
         run: REQUIRE_DOCKER=1 make test T=compose
 
-  plain:
+  # The README "Without devenv" steps as a collaborator without Nix runs them, with the official
+  # installers: tests the version files and that text. Every standalone template except nix (Nix
+  # packaging by design). Only GitHub-owned actions here, pinned to a commit SHA.
+  without-nix:
     needs: lint
     strategy:
       fail-fast: false
       matrix:
-        # Linux only: the tools are the same on macOS, and macOS runners are the scarce ones.
-        # godot-dotnet runs in the native job instead, with Microsoft's .NET and Godot's own release
-        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: DeterminateSystems/nix-installer-action@v23
-      - name: Without devenv, as a non-Nix user would run it
-        run: tests/plain.sh ${{ matrix.template }}
-
-  # The README "Without devenv" steps with the installers collaborators use (no Nix): tests the version
-  # files and that text. Only GitHub-owned actions here, pinned to a commit SHA.
-  native:
-    needs: lint
-    strategy:
-      fail-fast: false
-      matrix:
-        template: [python, typescript, rust, godot-dotnet]
+        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -159,16 +156,26 @@ jobs:
           UV_PYTHON_DOWNLOADS=never uv sync --locked
           . .venv/bin/activate && make ci
 
-      - if: matrix.template == 'typescript'
+      # base has no checks of its own: this proves its Makefile runs without devenv. compose: Docker and
+      # Compose come with the runner.
+      - if: matrix.template == 'base' || matrix.template == 'compose'
+        working-directory: ${{ runner.temp }}/project
+        run: make ci
+
+      - if: startsWith(matrix.template, 'typescript')
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version-file: templates/typescript/.nvmrc
+          node-version-file: templates/${{ matrix.template }}/.nvmrc
+      - if: startsWith(matrix.template, 'typescript')
+        run: npm install -g pnpm@12
       - if: matrix.template == 'typescript'
         working-directory: ${{ runner.temp }}/project
         run: |
-          npm install -g pnpm@12
           pnpm install --frozen-lockfile
           make ci
+      - if: matrix.template == 'typescript-vite' || matrix.template == 'typescript-nextjs'
+        working-directory: ${{ runner.temp }}/project
+        run: make bootstrap && make ci
 
       - if: matrix.template == 'rust'
         working-directory: ${{ runner.temp }}/project

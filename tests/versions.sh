@@ -29,7 +29,6 @@ py="$(first 'pkgs\.python3[0-9]+' $t/python/devenv.nix | sed -E 's/pkgs\.python3
 [[ -n "$py" ]] || { echo "versions: no pkgs.python3NN in $t/python/devenv.nix" >&2; fail=1; }
 expect "python/.python-version" "$py" "$(tr -d '[:space:]' <$t/python/.python-version)"
 expect "python/pyproject.toml requires-python" ">=$py" "$(sed -nE 's/^requires-python = "(.*)"$/\1/p' $t/python/pyproject.toml)"
-all_match "tests/plain.sh Python" "$py" tests/plain.sh 'nixpkgs#python3[0-9]+' 's/.*python3([0-9]+)/3.\1/'
 
 # Node: devenv.nix nodejs_NN in every Node template -> .nvmrc NN
 node="$(first 'pkgs\.nodejs_[0-9]+' $t/typescript/devenv.nix | sed -E 's/.*_//')"
@@ -41,7 +40,6 @@ done
 all_match "typescript-addon-playwright Node" "$node" $t/typescript-addon-playwright/devenv.playwright.nix 'pkgs\.nodejs_[0-9]+' 's/.*_//'
 expect "typescript/package.json engines.node" ">=$node" "$(sed -nE 's/^ *"node": "(.*)"$/\1/p' $t/typescript/package.json)"
 all_match "typescript-nextjs/Dockerfile FROM node" "$node" $t/typescript-nextjs/Dockerfile '^FROM node:[0-9]+' 's/.*node://'
-all_match "tests/plain.sh Node" "$node" tests/plain.sh '#nodejs_[0-9]+' 's/.*_//'
 
 # pnpm: the devEngines range in typescript/package.json is the reference; bootstraps write the same one
 range="$(sed -nE '/"devEngines"/,/}/s/.*"version": "([^"]*)".*/\1/p' $t/typescript/package.json)"
@@ -53,7 +51,7 @@ pnpm="$(echo "$range" | sed -nE 's/^>=([0-9]+)\.0\.0 <([0-9]+)\.0\.0$/\1/p')"
 for d in typescript-vite typescript-nextjs; do
   expect "$d/scripts/bootstrap.mjs pnpm range" "$range" "$(grep -oE 'version: ">=[0-9.]+ <[0-9.]+"' $t/$d/scripts/bootstrap.mjs | sed -E 's/version: "(.*)"/\1/')"
 done
-all_match "check.yml native job pnpm" "$pnpm" .github/workflows/check.yml 'pnpm@[0-9]+' 's/pnpm@//'
+all_match "check.yml without-nix job pnpm" "$pnpm" .github/workflows/check.yml 'pnpm@[0-9]+' 's/pnpm@//'
 
 # Rust: devenv uses the nixpkgs stable toolchain, so rust-toolchain.toml names the stable channel
 expect "rust/rust-toolchain.toml channel" "stable" "$(sed -nE 's/^channel = "(.*)"$/\1/p' $t/rust/rust-toolchain.toml)"
@@ -62,12 +60,12 @@ if grep -qE 'languages\.rust\.(channel|version|toolchainFile)' $t/rust/devenv.ni
   fail=1
 fi
 
-# .NET and Godot: devenv.nix dotnet-sdk_NN -> global.json NN.0.x; Godot attribute matches tests/plain.sh
+# .NET: devenv.nix dotnet-sdk_NN -> global.json NN.0.x
 dotnet="$(first 'pkgs\.dotnet-sdk_[0-9]+' $t/godot-dotnet/devenv.nix | sed -E 's/.*_//')"
 expect "godot-dotnet/global.json SDK major" "$dotnet" "$(sed -nE 's/^ *"version": "([0-9]+)\..*/\1/p' $t/godot-dotnet/global.json)"
-all_match "tests/plain.sh .NET SDK" "$dotnet" tests/plain.sh 'dotnet-sdk_[0-9]+' 's/.*_//'
-godot="$(first 'pkgs\.godot_[0-9_]+-mono' $t/godot-dotnet/devenv.nix | sed -E 's/pkgs\.//')"
-all_match "tests/plain.sh Godot" "$godot" tests/plain.sh 'godot_[0-9_]+-mono' 's/.*#//'
+# Godot: devenv.nix godot_N_M-mono -> project.godot config/features "N.M" (the without-nix job downloads that release)
+godot="$(first 'pkgs\.godot_[0-9_]+-mono' $t/godot-dotnet/devenv.nix | sed -E 's/pkgs\.godot_([0-9_]+)-mono/\1/; s/_/./g')"
+expect "godot-dotnet/project.godot config/features" "$godot" "$(sed -nE 's/^config\/features=PackedStringArray\("([0-9.]+)".*/\1/p' $t/godot-dotnet/project.godot)"
 
 if [[ "${1:-}" == --nix ]]; then
   rolling=github:cachix/devenv-nixpkgs/rolling

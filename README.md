@@ -17,7 +17,7 @@ You can use them as they are or adapt individual parts.
 - **Pinned and reproducible.** Tool versions are set in `devenv.nix` and the ecosystem's version file, and a check keeps them in agreement. Generated projects commit their lockfiles.
 - **Conventional Commits.** Commit messages are checked by a devenv hook as you commit and again in CI.
 - **Safe defaults.** Servers and published ports bind to localhost; deleting data is a separate, clearly named target.
-- **Tested.** CI initializes every template and runs its real workflow on Linux and macOS, and without devenv on Linux.
+- **Tested.** CI initializes every template and runs its real workflow with devenv on Linux and macOS, and runs `make ci` without Nix on Linux.
 
 ## Quick start
 
@@ -110,8 +110,8 @@ This covers every template except `nix`, which packages software with Nix and ne
 
 | Platform | Tested in CI |
 |---|---|
-| Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without devenv |
-| macOS on Apple Silicon | Every template except `compose`, with devenv, and the shell add-on; no Docker-backed or without-devenv tests, and the `secrets` and Playwright add-ons are not run |
+| Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without Nix |
+| macOS on Apple Silicon | Every template except `compose`, with devenv, and the shell add-on; no Docker-backed or without-Nix tests, and the `secrets` and Playwright add-ons are not run |
 | Linux aarch64 | Declared in the templates, not run in CI |
 | WSL 2 | Works as Linux, not run in CI |
 
@@ -130,7 +130,6 @@ This covers every template except `nix`, which packages software with Nix and ne
 | `make init-test` | Initialize each template with `nix flake init` and check its files |
 | `make test T=<name>` | Run one template's workflow in a disposable project |
 | `make test-all` | Run every template and add-on workflow |
-| `make test-plain T=<name>` | Run a template's `make ci` without devenv |
 | `make hooks` | Install the commit-msg hook that checks Conventional Commits |
 | `make commit-check` | Check commit messages, by default those not yet on `origin/main` |
 

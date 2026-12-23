@@ -9,7 +9,7 @@ OVERLAYS  := overlay-python-playwright overlay-playwright-both
 T         ?= python
 
 .DEFAULT_GOAL := help
-.PHONY: help check lint format init-test test test-all test-plain hooks commit-check
+.PHONY: help check lint format init-test test test-all hooks commit-check
 # convco from the nixpkgs revision this repo's flake.lock pins
 CONVCO    := nix --option warn-dirty false run --inputs-from . nixpkgs\#convco --
 RANGE     ?= origin/main..HEAD
@@ -54,9 +54,6 @@ init-test: ## nix flake init each template and check the files (git add new file
 
 test: ## Run one template's real workflow: make test T=python
 	DEVENV="$(DEVENV)" tests/run.sh $(T)
-
-test-plain: ## Run a template's `make ci` without devenv, with Nix-provided tools: make test-plain T=rust
-	tests/plain.sh $(T)
 
 test-all: ## Run every template's workflow
 	@for t in $(TEMPLATES) $(ADDONS) $(OVERLAYS); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done

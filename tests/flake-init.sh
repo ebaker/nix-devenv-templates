@@ -49,11 +49,11 @@ echo "== apply secrets add-on to base"
 d="$(init base)"
 snapshot="$(mktemp -d)"
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
-(cd "$d" && nix flake init -t "$root#secrets" >/dev/null 2>&1) || {
+(cd "$d" && nix flake init -t "$root#secrets-sops-addon" >/dev/null 2>&1) || {
   echo "  secrets add-on init failed on base" >&2
   fail=1
 }
-expect "$d" .sops.yaml devenv.secrets.nix secrets.example.yaml secrets.gitignore SECRETS.md
+expect "$d" .sops.yaml devenv.secrets-sops.nix secrets.example.yaml secrets-sops.gitignore SECRETS-SOPS.md
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  secrets add-on changed existing $f" >&2; fail=1; }
 done
@@ -63,11 +63,11 @@ echo "== apply Python Playwright add-on to base"
 d="$(init base)"
 snapshot="$(mktemp -d)"
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
-(cd "$d" && nix flake init -t "$root#python-addon-playwright" >/dev/null 2>&1) || {
+(cd "$d" && nix flake init -t "$root#python-playwright-addon" >/dev/null 2>&1) || {
   echo "  Python Playwright add-on init failed on base" >&2
   fail=1
 }
-expect "$d" devenv.playwright-python.nix PLAYWRIGHT-PYTHON.md .playwright-python/pyproject.toml .playwright-python/uv.lock .playwright-python/automation.py .playwright-python/tests/test_example.py .playwright-python/.gitignore
+expect "$d" devenv.python-playwright.nix PYTHON-PLAYWRIGHT.md .python-playwright/pyproject.toml .python-playwright/uv.lock .python-playwright/automation.py .python-playwright/tests/test_example.py .python-playwright/.gitignore
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  Python Playwright add-on changed existing $f" >&2; fail=1; }
 done
@@ -77,17 +77,17 @@ echo "== apply Playwright add-on to base"
 d="$(init base)"
 snapshot="$(mktemp -d)"
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$d/$f" "$snapshot/$f"; done
-(cd "$d" && nix flake init -t "$root#typescript-addon-playwright" >/dev/null 2>&1) || {
+(cd "$d" && nix flake init -t "$root#typescript-playwright-addon" >/dev/null 2>&1) || {
   echo "  Playwright add-on init failed on base" >&2
   fail=1
 }
-expect "$d" devenv.playwright.nix PLAYWRIGHT-TYPESCRIPT.md .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs
+expect "$d" devenv.typescript-playwright.nix TYPESCRIPT-PLAYWRIGHT.md .typescript-playwright/.gitignore .typescript-playwright/package.json .typescript-playwright/playwright.config.ts .typescript-playwright/tsconfig.json .typescript-playwright/tests/example.spec.ts .typescript-playwright/automation.mjs
 for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  Playwright add-on changed existing $f" >&2; fail=1; }
 done
 rm -rf "$snapshot" "$d"
 
-echo "== apply shell-script add-on to base"
+echo "== apply shell add-on to base"
 d="$(init base)"
 snapshot="$(mktemp -d)"
 cp -R "$d/." "$snapshot/"
@@ -95,7 +95,7 @@ cp -R "$d/." "$snapshot/"
   echo "  shell add-on init failed on base" >&2
   fail=1
 }
-expect "$d" devenv.shell-scripts.nix SHELL-SCRIPTS.md
+expect "$d" devenv.shell.nix SHELL.md
 for f in .envrc .gitignore .gitattributes .editorconfig README.md AGENTS.md CLAUDE.md Makefile devenv.nix devenv.yaml .github/workflows/ci.yml; do
   cmp -s "$snapshot/$f" "$d/$f" || { echo "  shell add-on changed existing $f" >&2; fail=1; }
 done

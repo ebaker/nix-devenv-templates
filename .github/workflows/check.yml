@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright, shell-addon, overlay-python-playwright, overlay-playwright-both]
+        template: [base, nix, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet, secrets-sops-addon, typescript-playwright-addon, python-playwright-addon, shell-addon, overlay-python-playwright, overlay-playwright-both]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -67,7 +67,7 @@ jobs:
 
   # The same on macOS, in one job: macOS runners are scarce, so the templates run one after another
   # on one machine (sharing its Nix store) instead of queueing for one machine each. Every template
-  # runs even after a failure; the job fails at the end and lists them. Not run here: secrets (one
+  # runs even after a failure; the job fails at the end and lists them. Not run here: the secrets add-on (one
   # platform is enough for its hook test), the Playwright add-ons and overlays (Nix-packaged browsers
   # are exercised on Linux), and compose (Docker).
   with-devenv-macos:

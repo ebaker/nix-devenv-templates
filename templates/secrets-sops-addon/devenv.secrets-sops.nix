@@ -16,7 +16,7 @@ let
 in
 {
   # Tools only. Nothing here decrypts or exports secret values into the shell:
-  # secrets are injected per command with `sops exec-env` (see SECRETS.md).
+  # secrets are injected per command with `sops exec-env` (see SECRETS-SOPS.md).
   packages = [
     pkgs.sops
     pkgs.age

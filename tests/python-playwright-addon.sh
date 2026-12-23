@@ -14,16 +14,16 @@ cd "$project"
 git init -q .
 nix flake init -t "$root#base" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$file" "$tmp/before/$file"; done
-nix flake init -t "$root#python-addon-playwright" >/dev/null
+nix flake init -t "$root#python-playwright-addon" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$tmp/before/$file" "$file" || { echo "Python Playwright add-on changed existing $file" >&2; exit 1; }
 done
-for file in PLAYWRIGHT-PYTHON.md devenv.playwright-python.nix .playwright-python/.gitignore .playwright-python/pyproject.toml .playwright-python/uv.lock .playwright-python/tests/test_example.py .playwright-python/automation.py; do
+for file in PYTHON-PLAYWRIGHT.md devenv.python-playwright.nix .python-playwright/.gitignore .python-playwright/pyproject.toml .python-playwright/uv.lock .python-playwright/tests/test_example.py .python-playwright/automation.py; do
   [[ -s "$file" ]] || { echo "Python Playwright add-on did not write $file" >&2; exit 1; }
 done
 
 awk '
-  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.playwright-python.nix ];"; inserted = 1; next }
+  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.python-playwright.nix ];"; inserted = 1; next }
   { print }
   END { if (!inserted) exit 1 }
 ' devenv.nix >devenv.nix.test
@@ -34,20 +34,20 @@ if [[ "$mode" == check ]]; then
   echo "PASS Python Playwright add-on evaluation and overlay initialization"
   exit 0
 fi
-if [[ "$mode" != test ]]; then echo "usage: tests/python-addon-playwright.sh [check|test]" >&2; exit 2; fi
+if [[ "$mode" != test ]]; then echo "usage: tests/python-playwright-addon.sh [check|test]" >&2; exit 2; fi
 
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline
 "${devenv[@]}" update
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m locked
-"${devenv[@]}" shell -- playwright-python sync --locked
+"${devenv[@]}" shell -- python-playwright sync --locked
 if [[ "$(uname -s)" == Darwin ]]; then
   echo "Installing the pinned Chromium browser for macOS"
-  "${devenv[@]}" shell -- playwright-python run playwright install chromium
+  "${devenv[@]}" shell -- python-playwright run playwright install chromium
 fi
-"${devenv[@]}" shell -- playwright-python run --locked pytest .playwright-python/tests
-"${devenv[@]}" shell -- playwright-python run --locked python .playwright-python/automation.py
+"${devenv[@]}" shell -- python-playwright run --locked pytest .python-playwright/tests
+"${devenv[@]}" shell -- python-playwright run --locked python .python-playwright/automation.py
 
 if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
   git status --short >&2

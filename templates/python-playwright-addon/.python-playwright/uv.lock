@@ -115,7 +115,7 @@ wheels = [
 ]
 
 [[package]]
-name = "project-playwright-python"
+name = "project-python-playwright"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

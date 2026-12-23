@@ -26,9 +26,9 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
             - `nix flake init -t github:ebaker/nix-devenv-templates#compose`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#secrets`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-addon-playwright`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#python-addon-playwright`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#secrets-sops-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-playwright-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#python-playwright-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#shell-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
@@ -76,36 +76,36 @@
           '';
           description = "Self-hosted service deployment with Docker Compose";
         };
-        secrets = {
-          path = ./templates/secrets;
+        secrets-sops-addon = {
+          path = ./templates/secrets-sops-addon;
           welcomeText = ''
             Add SOPS and age secret handling to an application project.
 
-            - Read `SECRETS.md` and replace the placeholder age recipients in `.sops.yaml`
-            - Import `devenv.secrets.nix` and merge `secrets.gitignore` into the existing project
+            - Read `SECRETS-SOPS.md` and replace the placeholder age recipients in `.sops.yaml`
+            - Import `devenv.secrets-sops.nix` and merge `secrets-sops.gitignore` into the existing project
             - Create and encrypt `secrets.yaml`, then run commands with `sops exec-env`
           '';
-          description = "SOPS + age encrypted application secrets injected per command";
+          description = "SOPS + age secrets add-on: encrypted application secrets injected per command";
         };
-        typescript-addon-playwright = {
-          path = ./templates/typescript-addon-playwright;
+        typescript-playwright-addon = {
+          path = ./templates/typescript-playwright-addon;
           welcomeText = ''
             Add a pinned Playwright Test project and direct browser automation example to an existing devenv project.
 
-            - Read `PLAYWRIGHT-TYPESCRIPT.md` and import `devenv.playwright.nix`
-            - Run `npm --prefix .playwright install`
-            - Run tests with `npm --prefix .playwright test`
+            - Read `TYPESCRIPT-PLAYWRIGHT.md` and import `devenv.typescript-playwright.nix`
+            - Run `npm --prefix .typescript-playwright install`
+            - Run tests with `npm --prefix .typescript-playwright test`
           '';
-          description = "Playwright Test and browser automation add-on for existing projects";
+          description = "TypeScript Playwright Test and browser automation add-on";
         };
-        python-addon-playwright = {
-          path = ./templates/python-addon-playwright;
+        python-playwright-addon = {
+          path = ./templates/python-playwright-addon;
           welcomeText = ''
             Add pinned Python Playwright tests and browser automation to an existing project.
 
-            - Read `PLAYWRIGHT-PYTHON.md` and import `devenv.playwright-python.nix`
-            - Run `playwright-python sync --locked`
-            - Run `playwright-python run --locked pytest .playwright-python/tests`
+            - Read `PYTHON-PLAYWRIGHT.md` and import `devenv.python-playwright.nix`
+            - Run `python-playwright sync --locked`
+            - Run `python-playwright run --locked pytest .python-playwright/tests`
           '';
           description = "Python Playwright tests and browser automation add-on";
         };
@@ -114,7 +114,7 @@
           welcomeText = ''
             Add ShellCheck and shfmt to an existing devenv project.
 
-            - Read `SHELL-SCRIPTS.md` and import `devenv.shell-scripts.nix`
+            - Read `SHELL.md` and import `devenv.shell.nix`
             - Add the script checks to the host project's existing `make ci`
             - Add Bats separately only when behavior tests are useful
           '';

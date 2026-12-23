@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test the shell-script add-on on top of a freshly initialized base project.
+# Test the shell add-on on top of a freshly initialized base project.
 set -euo pipefail
 
 mode="${1:-test}"
@@ -45,10 +45,10 @@ if [[ "$mode" == test ]]; then files+=(flake.lock devenv.lock); fi
 for file in "${files[@]}"; do
   cmp -s "$tmp/before/$file" "$file" || { echo "shell add-on changed existing $file" >&2; exit 1; }
 done
-[[ -s SHELL-SCRIPTS.md && -s devenv.shell-scripts.nix ]] || { echo "shell add-on files are missing" >&2; exit 1; }
+[[ -s SHELL.md && -s devenv.shell.nix ]] || { echo "shell add-on files are missing" >&2; exit 1; }
 
 awk '
-  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.shell-scripts.nix ];"; inserted = 1; next }
+  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.shell.nix ];"; inserted = 1; next }
   { print }
   END { if (!inserted) exit 1 }
 ' devenv.nix >devenv.nix.test

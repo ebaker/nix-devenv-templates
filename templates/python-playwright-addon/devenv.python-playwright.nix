@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  pyproject = builtins.fromTOML (builtins.readFile ./.playwright-python/pyproject.toml);
+  pyproject = builtins.fromTOML (builtins.readFile ./.python-playwright/pyproject.toml);
   playwrightDependency = builtins.head (
     builtins.filter (dependency: lib.hasPrefix "playwright==" dependency) pyproject.project.dependencies
   );
@@ -23,13 +23,13 @@ in
   ]
   ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.playwright-driver.browsers-chromium ];
 
-  # uv scoped to the add-on's own project and venv (.playwright-python/.venv). A Python host's devenv
+  # uv scoped to the add-on's own project and venv (.python-playwright/.venv). A Python host's devenv
   # points UV_PROJECT_ENVIRONMENT and VIRTUAL_ENV at the host venv, and `uv sync` there would replace its packages.
-  scripts.playwright-python = {
-    description = "uv for .playwright-python, isolated from the host project's Python environment";
+  scripts.python-playwright = {
+    description = "uv for .python-playwright, isolated from the host project's Python environment";
     exec = ''
       unset UV_PROJECT_ENVIRONMENT VIRTUAL_ENV
-      exec uv --project "$DEVENV_ROOT/.playwright-python" "$@"
+      exec uv --project "$DEVENV_ROOT/.python-playwright" "$@"
     '';
   };
 

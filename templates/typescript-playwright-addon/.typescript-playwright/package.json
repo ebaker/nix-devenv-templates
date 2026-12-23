@@ -1,5 +1,5 @@
 {
-  "name": "project-playwright",
+  "name": "project-typescript-playwright",
   "private": true,
   "type": "module",
   "scripts": {

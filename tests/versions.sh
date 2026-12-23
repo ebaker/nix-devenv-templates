@@ -37,7 +37,7 @@ for d in typescript typescript-vite typescript-nextjs; do
   all_match "$d/devenv.nix Node" "$node" $t/$d/devenv.nix 'pkgs\.nodejs_[0-9]+' 's/.*_//'
   expect "$d/.nvmrc" "$node" "$(tr -d '[:space:]' <$t/$d/.nvmrc)"
 done
-all_match "typescript-addon-playwright Node" "$node" $t/typescript-addon-playwright/devenv.playwright.nix 'pkgs\.nodejs_[0-9]+' 's/.*_//'
+all_match "typescript-playwright-addon Node" "$node" $t/typescript-playwright-addon/devenv.typescript-playwright.nix 'pkgs\.nodejs_[0-9]+' 's/.*_//'
 expect "typescript/package.json engines.node" ">=$node" "$(sed -nE 's/^ *"node": "(.*)"$/\1/p' $t/typescript/package.json)"
 all_match "typescript-nextjs/Dockerfile FROM node" "$node" $t/typescript-nextjs/Dockerfile '^FROM node:[0-9]+' 's/.*node://'
 

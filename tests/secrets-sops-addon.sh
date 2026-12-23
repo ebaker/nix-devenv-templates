@@ -21,20 +21,20 @@ nix flake init -t "$root#base" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cp "$file" "$tmp/before/$file"
 done
-nix flake init -t "$root#secrets" >/dev/null
+nix flake init -t "$root#secrets-sops-addon" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$tmp/before/$file" "$file" || {
     echo "secrets add-on changed existing $file" >&2
     exit 1
   }
 done
-for file in .sops.yaml devenv.secrets.nix secrets.example.yaml secrets.gitignore SECRETS.md; do
+for file in .sops.yaml devenv.secrets-sops.nix secrets.example.yaml secrets-sops.gitignore SECRETS-SOPS.md; do
   [[ -s "$file" ]] || { echo "secrets add-on did not write $file" >&2; exit 1; }
 done
 
 # Simulate the documented one-line import in the existing devenv.nix.
 awk '
-  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.secrets.nix ];"; inserted = 1; next }
+  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.secrets-sops.nix ];"; inserted = 1; next }
   { print }
   END { if (!inserted) exit 1 }
 ' devenv.nix >devenv.nix.test
@@ -46,7 +46,7 @@ if [[ "$mode" == check ]]; then
   exit 0
 fi
 if [[ "$mode" != test ]]; then
-  echo "usage: tests/secrets.sh [check|test]" >&2
+  echo "usage: tests/secrets-sops-addon.sh [check|test]" >&2
   exit 2
 fi
 

@@ -17,14 +17,14 @@ If either add-on file already exists, merge its contents manually; `nix flake in
 Add this attribute to the returned module configuration in the existing `devenv.nix`:
 
 ```nix
-imports = [ ./devenv.shell-scripts.nix ];
+imports = [ ./devenv.shell.nix ];
 ```
 
 If `devenv.nix` already has an `imports` list, add the path to that list. Keep the existing module body and project configuration. Enter the devenv shell with `direnv allow` or `devenv shell`.
 
 ## Checks and formatting
 
-Choose the script paths intentionally. `shfmt -d` checks formatting without changing files; `shfmt -w` formats them. ShellCheck's `-s` option makes the shell dialect explicit:
+Choose the script paths intentionally. `shfmt -d` checks formatting without changing files; `shfmt -w` formats them. ShellCheck's `-s` option makes the shell dialect explicit. Prefer POSIX sh, as these examples do:
 
 ```sh
 shellcheck -s sh scripts/*.sh
@@ -52,7 +52,7 @@ Install ShellCheck and shfmt with the system package manager. The same Make targ
 
 ## Guidance for scripts and agents
 
-- Use POSIX `sh` for portable scripts that need only standard shell features. Use Bash when the script needs Bash-specific features.
+- Write POSIX `sh` by default. Use Bash only when a script needs Bash-specific features, such as arrays.
 - Make the shebang match the chosen dialect: `#!/bin/sh` for POSIX sh or `#!/usr/bin/env bash` for Bash.
 - Keep scripts small, quote expansions, and use explicit error handling. Avoid relying on the caller's current directory unless the command documents that requirement.
 - Run ShellCheck with the script's actual dialect and run shfmt on every changed shell script.

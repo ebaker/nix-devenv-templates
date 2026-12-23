@@ -58,10 +58,10 @@ Add-ons layer onto an existing project without replacing its files. Run `nix fla
 
 | Add-on | Adds |
 |---|---|
-| [`secrets`](templates/secrets/SECRETS.md) | SOPS and age encryption for application secrets |
-| [`typescript-addon-playwright`](templates/typescript-addon-playwright/PLAYWRIGHT-TYPESCRIPT.md) | Playwright Test and browser automation in `.playwright/` |
-| [`python-addon-playwright`](templates/python-addon-playwright/PLAYWRIGHT-PYTHON.md) | Python Playwright tests and automation in `.playwright-python/` |
-| [`shell-addon`](templates/shell-addon/SHELL-SCRIPTS.md) | ShellCheck and shfmt for shell scripts |
+| [`secrets-sops-addon`](templates/secrets-sops-addon/SECRETS-SOPS.md) | SOPS and age encryption for application secrets |
+| [`typescript-playwright-addon`](templates/typescript-playwright-addon/TYPESCRIPT-PLAYWRIGHT.md) | Playwright Test and browser automation in `.typescript-playwright/` |
+| [`python-playwright-addon`](templates/python-playwright-addon/PYTHON-PLAYWRIGHT.md) | Python Playwright tests and automation in `.python-playwright/` |
+| [`shell-addon`](templates/shell-addon/SHELL.md) | ShellCheck and shfmt for shell scripts |
 
 For a standalone browser automation project, start from `base` and add the Playwright add-on for your language.
 
@@ -111,7 +111,7 @@ This covers every template except `nix`, which packages software with Nix and ne
 | Platform | Tested in CI |
 |---|---|
 | Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without Nix |
-| macOS on Apple Silicon | Every template except `compose`, with devenv, and the shell add-on; no Docker-backed or without-Nix tests, and the `secrets` and Playwright add-ons are not run |
+| macOS on Apple Silicon | Every template except `compose`, with devenv, and the shell add-on; no Docker-backed or without-Nix tests, and the secrets and Playwright add-ons are not run |
 | Linux aarch64 | Declared in the templates, not run in CI |
 | WSL 2 | Works as Linux, not run in CI |
 

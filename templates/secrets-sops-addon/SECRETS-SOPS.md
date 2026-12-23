@@ -2,30 +2,30 @@
 
 This add-on lets an existing project keep SOPS-encrypted app configuration in Git and provide decrypted values to one child command with `sops exec-env`. It does not decrypt secrets when the devenv shell starts, and it does not configure NixOS runtime secrets.
 
-Added from the [`secrets` add-on](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/secrets) in nix-devenv-templates.
+Added from the [`secrets-sops-addon` add-on](https://github.com/ebaker/nix-devenv-templates/tree/main/templates/secrets-sops-addon) in nix-devenv-templates.
 
 ## Add it to a project
 
 From the root of an initialized project that already uses devenv:
 
 ```sh
-nix flake init -t github:ebaker/nix-devenv-templates#secrets
+nix flake init -t github:ebaker/nix-devenv-templates#secrets-sops-addon
 ```
 
-The add-on writes `.sops.yaml`, `devenv.secrets.nix`, `secrets.example.yaml`, `secrets.gitignore`, and this document. It does not replace the project's `devenv.nix`, `.gitignore`, or README. If the project already has `.sops.yaml` or one of these add-on files, merge the relevant contents manually before initializing; `nix flake init` will refuse to overwrite a file with different contents.
+The add-on writes `.sops.yaml`, `devenv.secrets-sops.nix`, `secrets.example.yaml`, `secrets-sops.gitignore`, and this document. It does not replace the project's `devenv.nix`, `.gitignore`, or README. If the project already has `.sops.yaml` or one of these add-on files, merge the relevant contents manually before initializing; `nix flake init` will refuse to overwrite a file with different contents.
 
 Import the helper from the existing `devenv.nix`:
 
 ```nix
 { pkgs, ... }:
 {
-  imports = [ ./devenv.secrets.nix ];
+  imports = [ ./devenv.secrets-sops.nix ];
 
   # Keep the project's existing settings here.
 }
 ```
 
-If the file already has an `imports` list, add `./devenv.secrets.nix` to it. Merge the ignore entries from `secrets.gitignore` into the existing `.gitignore`, then remove the snippet file. Run `devenv update` and commit the resulting lockfile update along with the add-on.
+If the file already has an `imports` list, add `./devenv.secrets-sops.nix` to it. Merge the ignore entries from `secrets-sops.gitignore` into the existing `.gitignore`, then remove the snippet file. Run `devenv update` and commit the resulting lockfile update along with the add-on.
 
 ## Create and encrypt secrets
 

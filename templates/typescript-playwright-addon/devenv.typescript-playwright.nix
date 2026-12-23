@@ -1,7 +1,7 @@
 { lib, pkgs, ... }:
 
 let
-  package = builtins.fromJSON (builtins.readFile ./.playwright/package.json);
+  package = builtins.fromJSON (builtins.readFile ./.typescript-playwright/package.json);
   playwrightVersion = package.devDependencies.playwright;
 in
 lib.mkMerge [

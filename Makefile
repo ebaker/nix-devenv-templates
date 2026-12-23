@@ -3,7 +3,7 @@
 
 DEVENV    ?= devenv
 TEMPLATES := base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet
-ADDONS    := secrets typescript-addon-playwright python-addon-playwright shell-addon
+ADDONS    := secrets-sops-addon typescript-playwright-addon python-playwright-addon shell-addon
 # Add-ons layered onto a real host project together (tests/overlays.sh)
 OVERLAYS  := overlay-python-playwright overlay-playwright-both
 T         ?= python
@@ -23,9 +23,9 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	  if (cd $$tmp && $(DEVENV) info >/dev/null 2>&1); then echo "ok    $$t"; else echo "FAIL  $$t"; rm -rf $$tmp; exit 1; fi; \
 	  rm -rf $$tmp; \
 	done
-	DEVENV="$(DEVENV)" tests/secrets.sh check
-	DEVENV="$(DEVENV)" tests/typescript-addon-playwright.sh check
-	DEVENV="$(DEVENV)" tests/python-addon-playwright.sh check
+	DEVENV="$(DEVENV)" tests/secrets-sops-addon.sh check
+	DEVENV="$(DEVENV)" tests/typescript-playwright-addon.sh check
+	DEVENV="$(DEVENV)" tests/python-playwright-addon.sh check
 	DEVENV="$(DEVENV)" tests/shell-addon.sh check
 	@for o in $(OVERLAYS); do DEVENV="$(DEVENV)" tests/overlays.sh $${o#overlay-} check || exit 1; done
 

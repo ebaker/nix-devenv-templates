@@ -14,16 +14,16 @@ cd "$project"
 git init -q .
 nix flake init -t "$root#base" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do cp "$file" "$tmp/before/$file"; done
-nix flake init -t "$root#typescript-addon-playwright" >/dev/null
+nix flake init -t "$root#typescript-playwright-addon" >/dev/null
 for file in .envrc .gitignore README.md devenv.nix devenv.yaml; do
   cmp -s "$tmp/before/$file" "$file" || { echo "Playwright add-on changed existing $file" >&2; exit 1; }
 done
-for file in PLAYWRIGHT-TYPESCRIPT.md devenv.playwright.nix .playwright/.gitignore .playwright/package.json .playwright/playwright.config.ts .playwright/tsconfig.json .playwright/tests/example.spec.ts .playwright/automation.mjs; do
+for file in TYPESCRIPT-PLAYWRIGHT.md devenv.typescript-playwright.nix .typescript-playwright/.gitignore .typescript-playwright/package.json .typescript-playwright/playwright.config.ts .typescript-playwright/tsconfig.json .typescript-playwright/tests/example.spec.ts .typescript-playwright/automation.mjs; do
   [[ -s "$file" ]] || { echo "Playwright add-on did not write $file" >&2; exit 1; }
 done
 
 awk '
-  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.playwright.nix ];"; inserted = 1; next }
+  !inserted && $0 == "{" { print; print "  imports = [ ./devenv.typescript-playwright.nix ];"; inserted = 1; next }
   { print }
   END { if (!inserted) exit 1 }
 ' devenv.nix >devenv.nix.test
@@ -34,20 +34,20 @@ if [[ "$mode" == check ]]; then
   echo "PASS Playwright add-on evaluation and overlay initialization"
   exit 0
 fi
-if [[ "$mode" != test ]]; then echo "usage: tests/typescript-addon-playwright.sh [check|test]" >&2; exit 2; fi
+if [[ "$mode" != test ]]; then echo "usage: tests/typescript-playwright-addon.sh [check|test]" >&2; exit 2; fi
 
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m baseline
 "${devenv[@]}" update
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m locked
-"${devenv[@]}" shell -- npm --prefix .playwright install --no-audit --no-fund
-"${devenv[@]}" shell -- npm --prefix .playwright ci --no-audit --no-fund
+"${devenv[@]}" shell -- npm --prefix .typescript-playwright install --no-audit --no-fund
+"${devenv[@]}" shell -- npm --prefix .typescript-playwright ci --no-audit --no-fund
 if [[ "$(uname -s)" == Darwin ]]; then
   echo "Installing the pinned Chromium browser for macOS"
-  "${devenv[@]}" shell -- npm --prefix .playwright exec -- playwright install chromium
+  "${devenv[@]}" shell -- npm --prefix .typescript-playwright exec -- playwright install chromium
 fi
-"${devenv[@]}" shell -- npm --prefix .playwright run typecheck
-"${devenv[@]}" shell -- npm --prefix .playwright test
-"${devenv[@]}" shell -- npm --prefix .playwright run automation
+"${devenv[@]}" shell -- npm --prefix .typescript-playwright run typecheck
+"${devenv[@]}" shell -- npm --prefix .typescript-playwright test
+"${devenv[@]}" shell -- npm --prefix .typescript-playwright run automation
 echo "PASS Playwright overlay, browser test, and direct automation"

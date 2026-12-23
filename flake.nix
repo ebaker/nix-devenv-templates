@@ -29,6 +29,7 @@
             - `nix flake init -t github:ebaker/nix-devenv-templates#secrets`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-addon-playwright`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python-addon-playwright`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#shell-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
@@ -107,6 +108,17 @@
             - Run `uv run --locked --project .playwright-python pytest .playwright-python/tests`
           '';
           description = "Python Playwright tests and browser automation add-on";
+        };
+        shell-addon = {
+          path = ./templates/shell-addon;
+          welcomeText = ''
+            Add ShellCheck and shfmt to an existing devenv project.
+
+            - Read `SHELL-SCRIPTS.md` and import `devenv.shell-scripts.nix`
+            - Add the script checks to the host project's existing `make ci`
+            - Add Bats separately only when behavior tests are useful
+          '';
+          description = "ShellCheck and shfmt add-on for shell scripts in existing projects";
         };
         typescript-nextjs = {
           path = ./templates/typescript-nextjs;

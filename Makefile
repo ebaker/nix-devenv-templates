@@ -3,7 +3,7 @@
 
 DEVENV    ?= devenv
 TEMPLATES := base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet
-ADDONS    := secrets typescript-addon-playwright python-addon-playwright
+ADDONS    := secrets typescript-addon-playwright python-addon-playwright shell-addon
 T         ?= python
 
 .DEFAULT_GOAL := help
@@ -21,6 +21,7 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	DEVENV="$(DEVENV)" tests/secrets.sh check
 	DEVENV="$(DEVENV)" tests/typescript-addon-playwright.sh check
 	DEVENV="$(DEVENV)" tests/python-addon-playwright.sh check
+	DEVENV="$(DEVENV)" tests/shell-addon.sh check
 
 lint: ## Check Nix formatting, statix, deadnix and the CI workflow
 	nix fmt -- --ci

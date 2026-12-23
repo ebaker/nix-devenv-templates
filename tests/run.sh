@@ -15,6 +15,9 @@ fi
 if [[ "$t" == python-addon-playwright ]]; then
   exec "$root/tests/python-addon-playwright.sh" test
 fi
+if [[ "$t" == shell-addon ]]; then
+  exec "$root/tests/shell-addon.sh" test
+fi
 tmp="$(mktemp -d)"
 tmp_home=""
 nextjs_project="template-test-nextjs-$$"

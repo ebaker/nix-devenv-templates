@@ -72,6 +72,7 @@ Add-ons layer onto an existing project and keep its main files. Initialize one f
 - `secrets`: SOPS and age encryption for application secrets; see [`SECRETS.md`](templates/secrets/SECRETS.md).
 - `typescript-addon-playwright`: Playwright Test and browser automation in `.playwright/`; see [`PLAYWRIGHT-TYPESCRIPT.md`](templates/typescript-addon-playwright/PLAYWRIGHT-TYPESCRIPT.md).
 - `python-addon-playwright`: Python Playwright tests and automation in `.playwright-python/`; see [`PLAYWRIGHT-PYTHON.md`](templates/python-addon-playwright/PLAYWRIGHT-PYTHON.md).
+- `shell-addon`: ShellCheck and shfmt for shell scripts; see [`SHELL-SCRIPTS.md`](templates/shell-addon/SHELL-SCRIPTS.md).
 
 For a standalone browser automation project, start from `base` and add the Playwright add-on for the language you use.
 

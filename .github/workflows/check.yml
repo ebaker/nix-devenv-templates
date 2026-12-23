@@ -34,7 +34,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [base, nix, python, typescript, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright]
+        template: [base, nix, python, typescript, typescript-nextjs, rust, godot-dotnet, secrets, typescript-addon-playwright, python-addon-playwright, shell-addon]
         exclude:
           # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
           - os: macos-latest

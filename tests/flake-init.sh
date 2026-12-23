@@ -87,4 +87,18 @@ for f in .envrc .gitignore README.md devenv.nix devenv.yaml; do
 done
 rm -rf "$snapshot" "$d"
 
+echo "== apply shell-script add-on to base"
+d="$(init base)"
+snapshot="$(mktemp -d)"
+cp -R "$d/." "$snapshot/"
+(cd "$d" && nix flake init -t "$root#shell-addon" >/dev/null 2>&1) || {
+  echo "  shell add-on init failed on base" >&2
+  fail=1
+}
+expect "$d" devenv.shell-scripts.nix SHELL-SCRIPTS.md
+for f in .envrc .gitignore .gitattributes .editorconfig README.md AGENTS.md CLAUDE.md Makefile devenv.nix devenv.yaml .github/workflows/ci.yml; do
+  cmp -s "$snapshot/$f" "$d/$f" || { echo "  shell add-on changed existing $f" >&2; fail=1; }
+done
+rm -rf "$snapshot" "$d"
+
 [[ $fail -eq 0 ]] && echo "PASS flake-init" || { echo "FAIL flake-init" >&2; exit 1; }

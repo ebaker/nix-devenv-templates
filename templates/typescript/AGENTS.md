@@ -16,9 +16,9 @@ Node 26 LTS, pnpm and TypeScript 7 (ESM, `NodeNext`).
 ## Commands
 
 - Install: `make install` (`pnpm install`)
-- Test: `make test` (`node --test`, TypeScript runs directly)
+- Test: `make test` (`node --test`, TypeScript runs directly); use `make test ARGS="src/index.test.ts"` to select a file
 - Lint: `make lint` (Biome: lint + format check)
-- Format: `make fmt` (Biome: fix, sort imports, format)
+- Format: `make format` (Biome: fix, sort imports, format)
 - Typecheck: `make typecheck`; build: `make build` (to `dist/`)
 - CI: `make ci` (lint, typecheck, test, build); clean: `make clean`
 

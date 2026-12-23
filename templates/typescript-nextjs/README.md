@@ -20,10 +20,10 @@ Open <http://localhost:3000>. `make dev` creates a local `.env` with a random de
 
 For development, use `make dev`. To run the full app and database in containers, use `make up`, then `make smoke` to check the notes API. `make down` removes the Compose stack **and its database volume**. Use it only when that local database can be discarded.
 
-- `make test` runs unit tests without a database.
+- `make test` runs unit tests without a database; use `make test ARGS="lib/notes.test.ts"` to select a file.
 - `make test-db` starts Postgres, applies migrations, and runs database integration tests.
 - `make migrate` applies new SQL files from `migrations/`; do not edit a migration that has already run.
-- `make lint`, `make fmt`, and `make typecheck` run Biome and TypeScript checks.
+- `make lint`, `make format`, and `make typecheck` run Biome and TypeScript checks.
 - `make ci` runs install, lint, typecheck, unit tests, and production build. CI also runs the database tests and container smoke test.
 
 Docker is needed for database-backed commands but not for unit tests or `make ci`. Nix/devenv supplies the development tools; Docker remains a separate requirement. Without Nix, install Node 26, pnpm, Make, and Docker, then run the same targets.

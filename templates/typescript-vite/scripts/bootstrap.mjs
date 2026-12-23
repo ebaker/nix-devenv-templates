@@ -107,7 +107,7 @@ try {
     typecheck: "tsc -b",
     build: "tsc -b && vite build",
     lint: "biome check",
-    fmt: "biome check --write",
+    format: "biome check --write",
   };
   writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
 

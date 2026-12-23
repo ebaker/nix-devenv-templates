@@ -1,12 +1,14 @@
-# Thin commands for a pure Nix flake project.
+# Thin, discoverable front for project commands. Run `make` (or `make help`) to list targets.
+# Outside devenv, targets use `devenv shell --` when devenv is installed.
+# Inside devenv (or without it), targets use tools directly from PATH.
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 DEVENV ?= devenv
 SYSTEM ?= $(shell nix eval --impure --raw --expr builtins.currentSystem)
 .DEFAULT_GOAL := help
-.PHONY: help init fmt lint check-locks check build test test-vm ci clean
-help: ## List targets
-	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  %-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
-fmt: check-locks ## Format Nix files
+.PHONY: help init format lint check-locks check build test test-vm ci clean
+help: ## List the targets
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+format: check-locks ## Format Nix files
 	$(RUN) nix fmt
 lint: check-locks ## Run Nix format and static checks
 	$(RUN) sh -c 'nix fmt -- --ci && statix check . && deadnix --fail .'
@@ -31,6 +33,6 @@ test: check-locks ## Build and run package and fast module checks
 test-vm: ## Build and run the optional NixOS VM integration test (Linux only)
 	$(RUN) nix build --no-update-lock-file .#checks.x86_64-linux.vm-integration
 ci: ## Fast CI validation, no VM test
-	$(RUN) sh -c 'make check-locks && make lint && make check && make test'
+	$(RUN) $(MAKE) --no-print-directory -j1 lint check test
 clean: ## Remove local flake build links
 	rm -f result result-*

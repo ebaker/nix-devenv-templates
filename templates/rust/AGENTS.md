@@ -18,7 +18,7 @@ A Rust binary crate using the toolchain from nixpkgs.
 - Build: `make build`
 - Test: `make test`
 - Lint: `make lint` (`cargo lint`: clippy, warnings are errors)
-- Format: `make fmt` (`cargo fmt`)
+- Format: `make format` (`cargo fmt`)
 - Run: `make run`
 - CI: `make ci` (format check, lint, test, build); clean: `make clean`
 

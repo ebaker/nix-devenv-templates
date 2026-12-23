@@ -18,15 +18,15 @@ A Godot 4.8 C# (.NET 10) project.
 - Build: `make build`
 - Tests: `make test` (2dog xUnit host plus a headless Godot runtime smoke test)
 - Runtime smoke test only: `make test-runtime`
-- Import assets (fresh checkout): `make import`
-- Lint / format C#: `make lint` / `make fmt` (`dotnet format`)
-- Export: `make export PRESET="Windows Desktop" OUT=build/Game.exe` (presets: Windows Desktop, Linux, macOS)
+- Import assets (fresh checkout): `make godot-import`
+- Lint / format C#: `make lint` / `make format` (`dotnet format`)
+- Export: `make godot-export PRESET="Windows Desktop" OUT=build/Game.exe` (presets: Windows Desktop, Linux, macOS)
 - CI: `make ci` (format check, build, import, tests); clean: `make clean`
 - Run headless: `godot --headless --path . --quit-after 60`; with a virtual display on Linux: `godot-xvfb`
 
 ## Conventions
 
-- Run Godot through the `godot` command in the dev shell, not a system install: it uses the nixpkgs editor and .NET 10 SDK.
+- Open the editor with `make godot-editor`. Run Godot through the `godot` command in the dev shell, not a system install: it uses the nixpkgs editor and .NET 10 SDK.
 - Exports are judged by output files and `ERROR:` lines, not Godot's exit code (it can crash on shutdown under software rendering).
 - `xdg-user-dirs` is included because Godot invokes `xdg-user-dir` during headless project import. Keep it available in the development shell.
 - Keep C# test code in `Game.xunit/`; `Game.csproj` excludes it and `Game.xunit/.gdignore` keeps Godot from importing the .NET test host. The host references `Game.csproj` and tests Godot APIs through 2dog's embedded Godot 4.8 engine. Put `.tscn` fixtures in the root `test_scenes/` directory; keep it visible to Godot.

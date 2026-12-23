@@ -19,8 +19,8 @@ Open <http://localhost:5173>. Bootstrap installs the generated dependencies and 
 ## Commands and tests
 
 - `make dev` starts Vite; `make build` typechecks and creates the production build; `make preview` serves it locally.
-- `make test` runs Vitest with jsdom and React Testing Library.
-- `make lint` checks Biome; `make fmt` formats the project.
+- `make test` runs Vitest with jsdom and React Testing Library; use `make test ARGS="src/App.test.tsx"` to select a file.
+- `make lint` checks Biome; `make format` formats the project.
 - `make typecheck` checks TypeScript; `make ci` runs install, lint, typecheck, tests, and build.
 
 The upstream counter test is in `src/`. Add component behavior tests with Vitest and React Testing Library. After replacing the starter page, update `AGENTS.md` with the project description and test guidance.

@@ -13,7 +13,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 ## Commands
 
-- Format / check everything: `make fmt` or `make ci` (runs the git hooks on every file)
+- Format / check everything: `make format` or `make ci` (runs the git hooks on every file)
 - Add the project's build, test and lint commands here once a language is set up.
 
 ## Conventions

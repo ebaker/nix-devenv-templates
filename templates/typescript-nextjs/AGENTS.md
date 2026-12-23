@@ -36,9 +36,9 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 ## Commands
 
 - Install: `make install`; dev: `make dev` (starts Postgres in Docker, applies migrations, runs the dev server); `make db` starts just Postgres, `make psql` opens a shell in it; `make setup` creates `.env` (random Postgres password); `.env.example` lists the variables
-- Test: `make test` (unit tests, no database); `make test-db` (integration tests against Postgres in Docker, applies the migrations first)
+- Test: `make test` (unit tests, no database; use `make test ARGS="lib/notes.test.ts"` to select a file); `make test-db` (integration tests against Postgres in Docker, applies the migrations first)
 - Migrations: SQL files in `migrations/` (node-pg-migrate); `make migrate` applies them. Compose runs them in a `migrate` job before the app starts. Add a schema change as a new migration file, never by editing an applied one.
-- Lint: `make lint` (Biome with the Next.js and React rule domains: lint + format check); format: `make fmt` (also sorts imports)
+- Lint: `make lint` (Biome with the Next.js and React rule domains: lint + format check); format: `make format` (also sorts imports)
 - Typecheck: `make typecheck` (`next typegen`, then `tsc`); build: `make build`
 - CI: `make ci` (install, lint, typecheck, test, build); clean: `make clean`
 - Stack: `make up`, `make down` (deletes the DB volume), `make logs`; `make smoke` checks a running stack's API

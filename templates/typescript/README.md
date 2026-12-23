@@ -16,8 +16,8 @@ Commit `devenv.lock` and `pnpm-lock.yaml` so the tool and package versions remai
 ## Commands and tests
 
 - `make install` installs dependencies.
-- `make test` runs `src/*.test.ts` with `node --test`.
-- `make lint` checks Biome; `make fmt` formats and sorts imports.
+- `make test` runs `src/*.test.ts` with `node --test`; use `make test ARGS="src/index.test.ts"` to select a file.
+- `make lint` checks Biome; `make format` formats and sorts imports.
 - `make typecheck` runs TypeScript without emitting files; `make build` writes to `dist/`.
 - `make ci` installs dependencies, then runs lint, typecheck, tests, and build.
 

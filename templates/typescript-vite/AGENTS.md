@@ -16,8 +16,8 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 ## Commands
 
 - Install: `make install`; dev: `make dev` (Vite on http://localhost:5173)
-- Test: `make test` (Vitest + jsdom, no browser required)
-- Lint: `make lint` (Biome); format: `make fmt`
+- Test: `make test` (Vitest + jsdom, no browser required); use `make test ARGS="src/App.test.tsx"` to select a file
+- Lint: `make lint` (Biome); format: `make format`
 - Typecheck: `make typecheck`; build: `make build`; CI: `make ci`
 - Clean: `make clean`
 

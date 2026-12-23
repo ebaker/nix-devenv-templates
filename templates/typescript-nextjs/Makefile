@@ -1,11 +1,11 @@
-# Thin, discoverable front for the dev shell and Docker. Run `make` (or `make help`) to list the targets.
-# Works with or without direnv: outside the devenv shell, each command is run through `devenv shell --` when devenv is installed.
-
-# Inside a devenv shell (or without devenv installed), commands run directly, using the tools on your PATH.
+# Thin, discoverable front for project commands. Run `make` (or `make help`) to list targets.
+# Outside devenv, targets use `devenv shell --` when devenv is installed.
+# Inside devenv (or without it), targets use tools directly from PATH.
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
+ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint fmt typecheck ci clean up down logs smoke
+.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint format typecheck ci clean up down logs smoke
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -37,8 +37,8 @@ build: ## Production build
 start: ## Serve the production build
 	$(RUN) pnpm run start
 
-test: ## Run the unit tests (node --test)
-	$(RUN) pnpm run test
+test: ## Run unit tests (ARGS="path/to/test")
+	$(RUN) pnpm run test $(ARGS)
 
 test-db: .env ## Integration tests against Postgres in Docker (starts the database if needed)
 	$(RUN) sh -c 'pnpm run db:up && pnpm run migrate && pnpm run test:db'
@@ -49,14 +49,14 @@ migrate: .env ## Apply the SQL migrations in migrations/ (needs Postgres: make u
 lint: ## Lint and check formatting (biome)
 	$(RUN) pnpm run lint
 
-fmt: ## Fix lint issues, sort imports, format (biome)
-	$(RUN) pnpm run fmt
+format: ## Fix lint issues, sort imports, format (biome)
+	$(RUN) pnpm run format
 
 typecheck: ## Type-check without emitting
 	$(RUN) pnpm run typecheck
 
 ci: ## What CI runs: install, lint, typecheck, test, build
-	$(RUN) sh -c 'pnpm install && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build'
+	$(RUN) $(MAKE) --no-print-directory -j1 install lint typecheck test build
 
 clean: ## Remove build output
 	rm -rf .next out dist

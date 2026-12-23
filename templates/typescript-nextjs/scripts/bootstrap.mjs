@@ -30,7 +30,7 @@ const fail = (message) => {
 const scripts = {
   "db:up": "docker compose up -d --wait db",
   "dev:full": "pnpm run setup && pnpm run db:up && pnpm run migrate && pnpm run dev",
-  fmt: "biome check --write",
+  format: "biome check --write",
   migrate:
     "node --env-file-if-exists=.env node_modules/node-pg-migrate/bin/node-pg-migrate.js up --migrations-dir migrations",
   setup: "node scripts/setup-env.mjs",

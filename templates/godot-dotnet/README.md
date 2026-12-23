@@ -15,11 +15,11 @@ Commit the generated `devenv.lock` and both `packages.lock.json` files. `make ci
 
 ## Commands and tests
 
-- `make import` imports assets after a fresh checkout; `make build` builds the game.
+- `make godot-import` imports assets after a fresh checkout; `make build` builds the game.
 - `make test` runs xUnit tests and the headless runtime smoke test; `make test-runtime` runs only the latter.
-- `make lint` verifies C# formatting; `make fmt` applies it.
-- `make export PRESET="Windows Desktop" OUT=build/Game.exe` exports a build. Presets are `Windows Desktop`, `Linux`, and `macOS`.
-- `make editor` opens the Godot editor; `make clean` removes generated output.
+- `make lint` verifies C# formatting; `make format` applies it.
+- `make godot-export PRESET="Windows Desktop" OUT=build/Game.exe` exports a build. Presets are `Windows Desktop`, `Linux`, and `macOS`.
+- `make godot-editor` opens the Godot editor; `make clean` removes generated output.
 
 The 2dog tests live in `Game.xunit/`. Put scene fixtures used by those tests in the root `test_scenes/` directory so Godot can load them. The headless smoke test is `tests/runtime_smoke.gd`; it checks that the main scene loads and becomes ready. That is startup coverage, not gameplay coverage. When adding gameplay, test deterministic actions and observable results. Use interactive playtesting for visuals, audio, and pacing.
 

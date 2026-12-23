@@ -17,7 +17,7 @@ Python 3.15 with a venv managed by devenv (uv + pip).
 
 - Test: `make test` (pytest; `make test ARGS="-k name"` for one)
 - Lint: `make lint` (ruff check + format check)
-- Format: `make fmt` (ruff: fix, sort imports, format)
+- Format: `make format` (ruff: fix, sort imports, format)
 - Typecheck: `make typecheck` (ty)
 - CI: `make ci` (lint, typecheck, test); clean: `make clean`
 - Run: `python hello.py`

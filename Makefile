@@ -7,7 +7,7 @@ ADDONS    := secrets typescript-addon-playwright python-addon-playwright shell-a
 T         ?= python
 
 .DEFAULT_GOAL := help
-.PHONY: help check lint fmt init-test test test-all test-plain
+.PHONY: help check lint format init-test test test-all test-plain
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-10s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -29,7 +29,7 @@ lint: ## Check Nix formatting, statix, deadnix and the CI workflow
 	nix run nixpkgs#deadnix -- --fail .
 	nix run nixpkgs#actionlint -- .github/workflows/*.yml templates/*/.github/workflows/*.yml
 
-fmt: ## Format the Nix files
+format: ## Format the Nix files
 	nix fmt
 
 init-test: ## nix flake init each template and check the files (git add new files first)

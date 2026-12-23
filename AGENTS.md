@@ -9,7 +9,7 @@ Instructions for AI coding agents working on this repo (the templates themselves
 ## Commands
 
 - `make lint`: `nix fmt -- --ci`, statix, deadnix, actionlint
-- `make fmt`: format the Nix files (`nixfmt-tree`)
+- `make format`: format the Nix files (`nixfmt-tree`)
 - `make check`: evaluate every template (`devenv info`, builds nothing)
 - `make test T=<name>`: run one template's real workflow in a temp copy; `make test-all` runs all
 - `make init-test`: `nix flake init` each template and check the files. It only sees git-tracked files, so `git add` new files first.

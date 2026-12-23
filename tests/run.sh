@@ -80,15 +80,15 @@ else
 fi
 
 case "$t" in
-  base) steps="fmt ci" ;;
+  base) steps="format ci" ;;
   nix) steps="ci build" ;;
   compose) steps="ci" ;;
-  python) steps="fmt ci" ;;
-  typescript) steps="install fmt ci" ;;
-  typescript-vite) steps="install fmt ci" ;;
-  typescript-nextjs) steps="install fmt ci" ;;
-  rust) steps="fmt ci" ;;
-  godot-dotnet) steps="fmt ci" ;;
+  python) steps="format ci" ;;
+  typescript) steps="install format ci" ;;
+  typescript-vite) steps="install format ci" ;;
+  typescript-nextjs) steps="install format ci" ;;
+  rust) steps="format ci" ;;
+  godot-dotnet) steps="format ci" ;;
   *) echo "unknown template: $t" >&2; exit 2 ;;
 esac
 
@@ -128,7 +128,7 @@ if [[ "$t" == godot-dotnet ]]; then
     preset="${pair%%:*}"
     out="${pair#*:}"
     echo "== export $preset"
-    "${devenv_prefix[@]}" "${devenv[@]}" shell -- make export PRESET="$preset" OUT="$out"
+    "${devenv_prefix[@]}" "${devenv[@]}" shell -- make godot-export PRESET="$preset" OUT="$out"
     [[ -f "$tmp/$out" ]] || { echo "missing $out" >&2; exit 1; }
   done
   # Restore the exact scaffold lockfile; a second restore could change its graph

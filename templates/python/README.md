@@ -16,7 +16,7 @@ Commit the generated `devenv.lock`. The application dependencies are listed in `
 ## Commands and tests
 
 - `make test` runs pytest. Use `make test ARGS="-k name"` to select tests.
-- `make lint` checks Ruff lint and formatting; `make fmt` applies fixes.
+- `make lint` checks Ruff lint and formatting; `make format` applies fixes.
 - `make typecheck` runs ty; `make ci` runs lint, typecheck, and tests.
 - `python hello.py` runs the example.
 

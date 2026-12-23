@@ -27,7 +27,7 @@ Merge that path into an existing `imports` list when needed. The module adds `uv
 
 ## Run tests and automation
 
-The example test navigates to a local data URL, so it needs no application server or external network. The one-off script uses the same Chromium installation:
+The example test sets the page content directly, so it needs no application server or external network. The one-off script uses the same Chromium installation:
 
 ```sh
 playwright-python sync --locked

@@ -19,6 +19,16 @@ make down
 
 For Docker Desktop on WSL 2, enable WSL integration for the distro that contains the project and check `docker info` there. The runtime test expects published ports on the selected engine to be reachable from `127.0.0.1`; an SSH or other remote Docker context may not meet that requirement.
 
+## Without devenv
+
+Nothing here needs Nix. Install Docker with Compose v2.20 or later, Make, Bash, Python 3 and curl from the system's packages, then run the same targets; `make ci` is the same entry point and validates the configuration without a running daemon:
+
+```sh
+make ci
+```
+
+If devenv is installed but you want the system tools, use `make DEVENV=0 <target>`. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
+
 ## Validate and test
 
 `make check` validates the resolved Compose configuration, including interpolation, localhost binding, image, healthcheck, user, filesystem permissions, capabilities, and storage. It uses explicit config and environment inputs and does not need a running daemon.

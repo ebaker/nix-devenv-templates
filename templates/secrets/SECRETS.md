@@ -70,6 +70,10 @@ sops exec-env secrets.yaml 'make run'
 
 SOPS puts the values in the child command's environment. Avoid printing them or exporting them into a long-lived shell. This is convenient for local tools, but environment variables can be inspected by the container engine and may be visible to processes in the container. For Compose deployments, prefer file-based Compose secrets when the service supports reading credentials from files. Never put secret values in Dockerfile `ARG` or `ENV` instructions.
 
+## Without devenv
+
+Collaborators without Nix install `sops` and `age` from the system package manager (for example `brew install sops age`, or the distribution's packages). Encrypting, `sops edit` and `sops exec-env` work the same. The `sops-encrypted` commit hook comes from devenv `git-hooks`, so it does not run for them: the mistake detector is absent, and a plaintext secret file can be committed. Check `git diff --cached` before committing files that match the secret-file patterns.
+
 ## Key and recovery practices
 
 - Keep private age identities out of Git, the Nix store, and project directories. Restrict identity file permissions and maintain a tested offline backup.

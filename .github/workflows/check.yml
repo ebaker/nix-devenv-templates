@@ -93,10 +93,69 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        template: [compose, python, typescript, typescript-vite, typescript-nextjs, rust]
+        template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust, godot-dotnet]
+        exclude:
+          # nixpkgs' Godot is not in the binary cache for macOS and would compile from source
+          - os: macos-latest
+            template: godot-dotnet
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
       - name: Without devenv, as a non-Nix user would run it
         run: tests/plain.sh ${{ matrix.template }}
+
+  # The README "Without devenv" steps with the installers collaborators use (no Nix): tests the version
+  # files and that text. Only GitHub-owned actions here, pinned to a commit SHA.
+  native:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [python, typescript, rust]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Nix and devenv are not installed (the Makefile must not take the devenv path)
+        run: |
+          if command -v nix || command -v devenv; then
+            echo "nix or devenv is on PATH" >&2
+            exit 1
+          fi
+      - name: Create a project from the template (as nix flake init would)
+        run: |
+          cp -R "templates/${{ matrix.template }}/." "$RUNNER_TEMP/project"
+          git -C "$RUNNER_TEMP/project" init -q
+
+      - if: matrix.template == 'python'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: templates/python/.python-version
+      - if: matrix.template == 'python'
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          pip install uv
+          uv tool install ruff ty && uv tool dir --bin >> "$GITHUB_PATH"
+      - if: matrix.template == 'python'
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          UV_PYTHON_DOWNLOADS=never uv sync --locked
+          . .venv/bin/activate && make ci
+
+      - if: matrix.template == 'typescript'
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: templates/typescript/.nvmrc
+      - if: matrix.template == 'typescript'
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          npm install -g pnpm@12
+          pnpm install --frozen-lockfile
+          make ci
+
+      - if: matrix.template == 'rust'
+        working-directory: ${{ runner.temp }}/project
+        run: |
+          rustup --version
+          rustup toolchain install
+          make ci

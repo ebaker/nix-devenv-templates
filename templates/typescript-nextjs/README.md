@@ -26,7 +26,24 @@ For development, use `make dev`. To run the full app and database in containers,
 - `make lint`, `make format`, and `make typecheck` run Biome and TypeScript checks.
 - `make ci` runs install, lint, typecheck, unit tests, and production build. CI also runs the database tests and container smoke test.
 
-Docker is needed for database-backed commands but not for unit tests or `make ci`. Nix/devenv supplies the development tools; Docker remains a separate requirement. Without Nix, install Node 26, pnpm, Make, and Docker, then run the same targets.
+Docker is needed for database-backed commands but not for unit tests or `make ci`. Nix/devenv supplies the development tools; Docker remains a separate requirement.
+
+## Without devenv
+
+Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point. `docker compose up --build` alone runs the whole app without any of them.
+
+- Node 26 and pnpm 12. `.nvmrc` names the Node major; `nvm use`, `fnm use` and `mise install` read it.
+- pnpm: `npm install -g pnpm@12`, or your package manager's pnpm. `package.json` pins pnpm 12.x with `devEngines.packageManager`, and `pnpm-lock.yaml` records the exact version; pnpm 11 and later switch to it automatically (`onFail: "download"`). pnpm 10 ignores the pin, so use 11 or later.
+- Make, and Docker with Compose for `make dev`, `make test-db` and `make up`.
+
+In a bootstrapped project:
+
+```sh
+pnpm install --frozen-lockfile
+make ci
+```
+
+Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix`, `.nvmrc` and the `Dockerfile`'s `FROM node:` lines; change them together. The `Dockerfile` installs pnpm from the `devEngines` range.
 
 ## Project map
 

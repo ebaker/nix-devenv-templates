@@ -26,6 +26,8 @@ const fail = (message) => {
   process.exit(1);
 };
 
+const pnpmPin = { name: "pnpm", version: ">=12.0.0 <13.0.0", onFail: "download" };
+
 // What this template adds to the generated package.json
 const scripts = {
   "db:up": "docker compose up -d --wait db",
@@ -82,7 +84,17 @@ try {
   // package.json: the generated one (or the existing one, on a re-run) plus our scripts and a pinned pnpm
   const pkg = JSON.parse(readFileSync(existsSync("package.json") ? "package.json" : join(generated, "package.json"), "utf8"));
   pkg.name = "my-project";
-  pkg.packageManager = `pnpm@${read("pnpm", ["--version"])}`;
+  // Pin pnpm by major in devEngines (pnpm records the exact version in pnpm-lock.yaml); keep in step with README,
+  // Dockerfile and tests/versions.sh. create-next-app writes the exact packageManager of the running pnpm: replace it.
+  const pnpmMajor = pnpmPin.version.match(/^>=(\d+)\./)[1];
+  if (pkg.packageManager !== undefined && !String(pkg.packageManager).startsWith(`pnpm@${pnpmMajor}.`)) {
+    fail(`create-next-app set packageManager to "${pkg.packageManager}"; expected pnpm ${pnpmMajor}.x. Reconcile it with this template's devEngines pnpm pin`);
+  }
+  if (pkg.devEngines?.packageManager && JSON.stringify(pkg.devEngines.packageManager) !== JSON.stringify(pnpmPin)) {
+    fail("create-next-app's package.json now sets devEngines.packageManager; reconcile it with this template's pnpm pin");
+  }
+  delete pkg.packageManager;
+  pkg.devEngines = { ...pkg.devEngines, packageManager: pnpmPin };
   pkg.scripts = { ...pkg.scripts, ...scripts };
   writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
 

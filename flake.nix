@@ -47,7 +47,7 @@
             A bare devenv project with git hooks and CI, and no language yet.
 
             - `direnv allow` (or `devenv shell`)
-            - enable your language in `devenv.nix`, then add `build`, `test` and `lint` targets to the `Makefile`
+            - enable your language in `devenv.nix`, then add `build`, `test` and `lint` targets to the `Makefile` and to `ci`; they call the tools directly, so they also work without devenv (see README)
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
           description = "Bare devenv project: git hooks, CI, editorconfig, no language";

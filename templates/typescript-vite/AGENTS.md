@@ -9,8 +9,7 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 ## Environment
 
 - A fresh copy of this template is not a project yet: run `make bootstrap` once. It scaffolds with current `create-vite` and installs dependencies.
-- Without Nix, use Node 26 LTS and pnpm.
-- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and `.nvmrc` (pnpm: `devEngines.packageManager` in `package.json`) together.
 - `make` lists the targets. They call `pnpm run` scripts from `package.json`, which work without make.
 
 ## Commands
@@ -25,7 +24,7 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 
 - Keep React components in `src/`; test their behavior with Vitest and React Testing Library.
 - Scripts live in `package.json`; `biome.json` configures lint, format and sorted imports.
-- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
+- Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 
 ## Boundaries
 

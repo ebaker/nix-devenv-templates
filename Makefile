@@ -26,13 +26,14 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	DEVENV="$(DEVENV)" tests/shell-addon.sh check
 	@for o in $(OVERLAYS); do DEVENV="$(DEVENV)" tests/overlays.sh $${o#overlay-} check || exit 1; done
 
-lint: ## Check Nix formatting, statix, deadnix, ShellCheck, the CI workflows and template registration
+lint: ## Check Nix formatting, statix, deadnix, ShellCheck, the CI workflows, template registration and tool versions
 	nix fmt -- --ci
 	nix run nixpkgs#statix -- check .
 	nix run nixpkgs#deadnix -- --fail .
 	nix run nixpkgs#actionlint -- .github/workflows/*.yml templates/*/.github/workflows/*.yml
 	nix run nixpkgs#shellcheck -- -S warning tests/*.sh templates/*/scripts/*.sh
 	TEMPLATES="$(TEMPLATES)" ADDONS="$(ADDONS)" OVERLAYS="$(OVERLAYS)" tests/registry.sh
+	tests/versions.sh
 
 format: ## Format the Nix files
 	nix fmt

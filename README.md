@@ -43,11 +43,17 @@ The first devenv shell creates `devenv.lock`; commit it with the project. The Ni
 
 `make` targets enter devenv automatically when it is installed. For an interactive environment, run `devenv shell`; with direnv, run `direnv allow` once per project. Replace the example code, update `AGENTS.md` with the project's purpose and conventions, and run `make ci` before sharing changes.
 
+## Without Nix
+
+Creating a project needs Nix (`nix flake init`). After that, collaborators and CI jobs without Nix can clone the project, install the tools listed in its README's "Without devenv" section, and run `make ci`: the Makefile runs tools from `PATH` when devenv is not installed. Version files such as `.python-version`, `.nvmrc` and `rust-toolchain.toml` carry the same versions as `devenv.nix`, so version managers and CI setup actions pick them up. Devenv stays the recommended path.
+
+This covers every standalone template except `nix`, which packages software with Nix and needs it by design. Git hooks come from devenv, so without it there are none; `make ci` is the check to run before pushing. This repository tests the path with `make test-plain` (tools from `nix shell` standing in for a system install) and, for `python`, `typescript` and `rust`, with a CI job that uses the regular installers and no Nix.
+
 ## Standalone templates
 
 | Template | Starting point |
 |---|---|
-| `base` | Minimal devenv project with shared project files, hooks, and CI |
+| `base` | Minimal devenv project with shared project files, hooks, and CI, to add a language to |
 | `nix` | Reusable Nix package, NixOS service module, and Home Manager module |
 | `compose` | Language-neutral Docker Compose service with private binding and persistent data |
 | `python` | Python 3.15, uv, pytest, Ruff, and ty |
@@ -86,12 +92,12 @@ When asking an agent to start a project, name the template and ask it to initial
 
 | Command | Purpose |
 |---|---|
-| `make lint` | Check Nix formatting, Nix static analysis, and workflow syntax |
+| `make lint` | Check Nix formatting, Nix static analysis, workflow syntax, ShellCheck, template registration, and version agreement |
 | `make check` | Evaluate templates and add-ons without building packages |
 | `make init-test` | Initialize templates with `nix flake init` and verify expected files |
 | `make test T=<name>` | Run one template's workflow in a disposable project |
 | `make test-all` | Run all standalone template and add-on workflows |
-| `make test-plain T=<name>` | Run supported project checks without devenv, using Nix-provided tools |
+| `make test-plain T=<name>` | Run a template's `make ci` without devenv, using Nix-provided tools in place of a system install |
 
 Compose runtime tests use isolated resources. They can be skipped locally with `SKIP_DOCKER=1`; CI jobs requiring Docker should set `REQUIRE_DOCKER=1`. The optional Linux NixOS VM test is `RUN_NIXOS_VM=1 make test T=nix`.
 

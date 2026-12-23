@@ -10,7 +10,7 @@ A Godot 4.8 C# (.NET 10) project.
 
 ## Environment
 
-- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and `global.json` (.NET SDK) together.
 - `make` lists the targets. Run direct Godot and .NET commands through the scripts in `scripts/`; on WSL with Docker Desktop bind mounts, they apply the process-local mount fix.
 
 ## Commands
@@ -26,7 +26,7 @@ A Godot 4.8 C# (.NET 10) project.
 
 ## Conventions
 
-- Open the editor with `make godot-editor`. Run Godot through the `godot` command in the dev shell, not a system install: it uses the nixpkgs editor and .NET 10 SDK.
+- Open the editor with `make godot-editor`. In the dev shell, run Godot through the `godot` command, which uses the nixpkgs editor and .NET 10 SDK. Without devenv, install the Godot and .NET versions from README "Without devenv" and set `GODOT_BIN` if the executable is not named `godot`.
 - Imports and exports are judged by `ERROR:` lines (and, for exports, the output file), not Godot's exit code (it can crash on shutdown under software rendering).
 - Headless import, export and the runtime smoke test are bounded by `GODOT_TIMEOUT` (default 600 seconds). The editor and other interactive `scripts/godot.sh` runs are unbounded unless `GODOT_TIMEOUT` is set.
 - Exporting rewrites `packages.lock.json` for the export runtime identifier; `make godot-export` restores the committed file afterwards. After an export from the editor, run `git checkout packages.lock.json` before committing.
@@ -40,7 +40,7 @@ A Godot 4.8 C# (.NET 10) project.
 - Keep `Godot.NET.Sdk` in `Game.csproj` and the `TwoDog*` versions in `Directory.Build.props` aligned at Godot 4.8. The xUnit host uses Microsoft.Testing.Platform, selected by `global.json`.
 - Commit both projects' `packages.lock.json` files and update them together with package references.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
-- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
+- Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 - On Git 2.54+ with prek 0.6.1+, devenv may print `git-hooks installer did not create every expected hook`: prek registers the hook in Git config, not as `.git/hooks/pre-commit`. Verify it with `git hook list --show-scope pre-commit` and `git hook run pre-commit`; do not disable the hooks based on that warning alone.
 
 ## Boundaries

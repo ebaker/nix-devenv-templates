@@ -29,9 +29,20 @@ The 2dog tests live in `Game.xunit/`. Put scene fixtures used by those tests in 
 
 Run direct .NET commands through `sh scripts/dotnet.sh`; this keeps the WSL mount handling active. On WSL with Docker Desktop mounts, the wrapper uses Bubblewrap to limit the mount namespace visible to Godot-related processes and exposes `/run/opengl-driver` read-only when present. The development shell selects software rendering on WSL. On other systems the wrapper runs commands directly.
 
-## Without Nix
+## Without devenv
 
-Install the .NET 10 SDK, Godot 4.8 Mono, matching export templates, and GNU `timeout` (`gtimeout` on macOS). Linux also needs `fontconfig`. Set `GODOT_BIN` if the executable is not named `godot`. Then Make can run the project commands using those tools from `PATH` on Linux and macOS.
+Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH` on Linux and macOS, and `make ci` is the same entry point.
+
+- The .NET 10 SDK: `global.json` pins it (10.0.100 or a later feature band). Use Microsoft's installer or `dotnet-install` script, or your package manager.
+- Godot 4.8 Mono (the .NET build). Set `GODOT_BIN` if the executable is not named `godot`, for example `export GODOT_BIN=godot-mono`. Export templates for 4.8 Mono are only needed for `make godot-export`, not for `make ci`.
+- GNU `timeout` (`gtimeout` on macOS, from coreutils).
+- Linux: `fontconfig` and `xdg-user-dirs`, from the distribution's packages.
+
+```sh
+make ci
+```
+
+Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The versions are set in `devenv.nix` (`dotnet-sdk_10`, `godot_4_8-mono`) and `global.json`; change them together.
 
 WSL with Docker Desktop bind mounts is the exception: there the wrappers run Godot and .NET in a Bubblewrap sandbox that exposes only `/nix/store`, so they need the Nix/devenv toolchain and stop with an error otherwise.
 

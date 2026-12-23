@@ -25,4 +25,27 @@ The placeholder crate is named `my-project`; rename it in `Cargo.toml` when adap
 
 ## Without devenv
 
-Install stable Rust with the `clippy` and `rustfmt` components using rustup. Make runs the same Cargo commands directly from `PATH` when devenv is not installed.
+Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point.
+
+Install [rustup](https://rustup.rs). `rust-toolchain.toml` selects the stable channel with the `clippy` and `rustfmt` components; recent rustup versions no longer install it on first use, so install it once per checkout:
+
+```sh
+rustup toolchain install   # installs what rust-toolchain.toml names
+make ci
+```
+
+Git hooks come from devenv, so without it there are none: run `make ci` before pushing. devenv uses the stable toolchain from nixpkgs and does not read `rust-toolchain.toml`; keep both on stable, or change them together.
+
+### CI without Nix
+
+The generated `.github/workflows/ci.yml` uses devenv. GitHub's runners include rustup, so a job without Nix runs the same steps:
+
+```yaml
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: rustup toolchain install
+      - run: make ci
+```

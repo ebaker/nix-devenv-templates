@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Simulates a user without devenv: runs a template's `make ci` with tools on PATH.
 # The tools come from `nix shell` here, standing in for a system install (rustup, nvm, pipx, ...).
-# Usage: tests/plain.sh <compose|python|typescript|typescript-vite|typescript-nextjs|rust>
+# Usage: tests/plain.sh <base|compose|python|typescript|typescript-vite|typescript-nextjs|rust|godot-dotnet>
 set -euo pipefail
 t="${1:?usage: tests/plain.sh <template>}"
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$t" in
+  # base has no checks of its own: this proves the Makefile runs without devenv (no pre-commit needed)
+  base) args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#git) ;;
   compose) args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#docker nixpkgs#docker-compose nixpkgs#curl nixpkgs#python3) ;;
   python) args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#python315 nixpkgs#uv nixpkgs#ruff nixpkgs#ty) ;;
   typescript | typescript-vite | typescript-nextjs)
@@ -21,12 +23,30 @@ case "$t" in
     )
     ;;
   rust) args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#cargo nixpkgs#rustc nixpkgs#clippy nixpkgs#rustfmt nixpkgs#stdenv.cc) ;;
+  godot-dotnet)
+    # Linux only. Match the template's devenv.yaml input: devenv-nixpkgs/rolling lacks godot_4_8-mono.
+    unstable=github:NixOS/nixpkgs/nixpkgs-unstable
+    args=(nixpkgs#gnumake nixpkgs#bash nixpkgs#coreutils nixpkgs#git "$unstable#dotnet-sdk_10" "$unstable#godot_4_8-mono" "$unstable#xdg-user-dirs")
+    # What a distro install provides: Godot under a name other than `godot` (README: set GODOT_BIN),
+    # and fontconfig in the system library path, which 2dog's embedded engine loads.
+    export GODOT_BIN=godot-mono DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+    LD_LIBRARY_PATH="$(nix build --no-link --print-out-paths "$unstable#fontconfig.lib")/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+    export LD_LIBRARY_PATH
+    ;;
   *) echo "no plain test for: $t" >&2; exit 2 ;;
 esac
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-cd "$tmp"
+mkdir "$tmp/project"
+# Environment for the checks only (nix itself keeps the real HOME)
+check_env=()
+if [[ "$t" == godot-dotnet ]]; then
+  # Keep Godot's editor settings and the NuGet cache out of the real home, as tests/run.sh does
+  mkdir -p "$tmp/home/.config" "$tmp/home/.local/share"
+  check_env=("HOME=$tmp/home" "XDG_CONFIG_HOME=$tmp/home/.config" "XDG_DATA_HOME=$tmp/home/.local/share")
+fi
+cd "$tmp/project"
 git init -q .
 nix flake init -t "$root#$t" >/dev/null
 
@@ -39,7 +59,7 @@ steps='make ci'
 [[ "$t" == python ]] && steps='UV_PYTHON_DOWNLOADS=never uv sync --locked && . .venv/bin/activate && make ci'
 
 echo "== $t without devenv: $steps"
-nix shell "${args[@]}" -c bash -c '
+nix shell "${args[@]}" -c env ${check_env[@]+"${check_env[@]}"} bash -c '
   # Remove host devenv from PATH so template Makefiles cannot wrap commands in devenv.
   filtered_path=()
   IFS=: read -r -a path_entries <<<"$PATH"

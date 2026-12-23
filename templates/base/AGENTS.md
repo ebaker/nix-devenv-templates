@@ -8,18 +8,21 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 ## Environment
 
-- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and the language's version file (once you add one) together.
 - `make` lists the targets. They call the underlying commands, which work without make.
 
 ## Commands
 
-- Format / check everything: `make format` or `make ci` (runs the git hooks on every file)
+- CI: `make ci` (the project's own checks; placeholders until a language is set up)
+- Format: `make format` (the language formatter; placeholder until a language is set up)
+- Git hooks on every file: `make hooks` (needs devenv)
 - Add the project's build, test and lint commands here once a language is set up.
 
 ## Conventions
 
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
-- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) run on commit.
+- New checks go in Makefile targets that call the tools directly and are included in `ci`; keep `devenv.nix` and the standard version file in step; update README "Without devenv". Do not make a check exist only as a git hook.
+- Run `make ci` before saying something works. Git hooks come from devenv `git-hooks`; without devenv there are none, so run `make ci` before pushing.
 
 ## Boundaries
 

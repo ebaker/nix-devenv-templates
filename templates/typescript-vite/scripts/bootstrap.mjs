@@ -32,10 +32,13 @@ const fail = (message) => {
 };
 const run = (command, args, options = {}) =>
   execFileSync(command, args, { stdio: "inherit", ...options });
-const read = (command, args) =>
-  execFileSync(command, args, { encoding: "utf8" }).trim();
 
 const version = process.env.CREATE_VITE_VERSION ?? "latest";
+const pnpmPin = {
+  name: "pnpm",
+  version: ">=12.0.0 <13.0.0",
+  onFail: "download",
+};
 const tmp = mkdtempSync(join(tmpdir(), "create-vite-"));
 const generated = join(tmp, "app");
 let failed = false;
@@ -113,7 +116,25 @@ try {
   );
   pkg.devDependencies.typescript = "7.1.2";
   pkg.name = "my-project";
-  pkg.packageManager = `pnpm@${read("pnpm", ["--version"])}`;
+  // Pin pnpm by major in devEngines (pnpm records the exact version in pnpm-lock.yaml); keep in step with README
+  // and tests/versions.sh. An exact packageManager for the running pnpm major is replaced by the range.
+  const pnpmMajor = pnpmPin.version.match(/^>=(\d+)\./)[1];
+  if (
+    pkg.packageManager !== undefined &&
+    !String(pkg.packageManager).startsWith(`pnpm@${pnpmMajor}.`)
+  )
+    fail(
+      `create-vite set packageManager to "${pkg.packageManager}"; expected pnpm ${pnpmMajor}.x. Reconcile it with this template's devEngines pnpm pin`,
+    );
+  if (
+    pkg.devEngines?.packageManager &&
+    JSON.stringify(pkg.devEngines.packageManager) !== JSON.stringify(pnpmPin)
+  )
+    fail(
+      "create-vite package.json now sets devEngines.packageManager; reconcile it with this template's pnpm pin",
+    );
+  delete pkg.packageManager;
+  pkg.devEngines = { ...pkg.devEngines, packageManager: pnpmPin };
   pkg.scripts = {
     ...pkg.scripts,
     test: "vitest run --environment jsdom",

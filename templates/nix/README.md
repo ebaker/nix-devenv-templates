@@ -13,6 +13,8 @@ direnv allow   # or: devenv shell
 make ci
 ```
 
+This template packages software with Nix, so unlike the other templates it needs Nix by design; there is no path without it.
+
 Generated projects commit both `flake.lock` and `devenv.lock`. `make init` creates them; later, run it deliberately after changing inputs, review the lockfile diff, and commit the result. Normal builds and CI require the committed locks and do not update them. The template repository itself intentionally has no generated lockfiles.
 
 ## Build and use the example

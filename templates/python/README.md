@@ -30,6 +30,37 @@ The starter code is in `hello.py` and `test_hello.py`. Add behavior tests alongs
 
 ## Without devenv
 
-Install Python 3.15 and uv, then run `uv sync --locked` to create `.venv` from the lock. Install Ruff and ty (for example, with `uv tool install ruff ty`), activate the environment with `. .venv/bin/activate`, and run the same Make targets. Make runs the commands directly from `PATH` when devenv is not installed.
+Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point.
 
-The Python version is selected in `devenv.nix` under `languages.python.package`.
+- Python 3.15: `.python-version` names it, and uv reads it (pyenv and mise can too).
+- [uv](https://docs.astral.sh/uv/), then Ruff and ty with `uv tool install ruff ty`.
+
+```sh
+uv tool install ruff ty
+uv sync --locked          # create .venv from uv.lock
+. .venv/bin/activate
+make ci
+```
+
+`uv sync` uses an installed Python 3.15, or downloads one; set `UV_PYTHON_DOWNLOADS=never` to require an installed one. Git hooks come from devenv, so without it there are none: run `make ci` before pushing.
+
+The Python version is set in `devenv.nix` (`languages.python.package`) and `.python-version`; change them together, along with `requires-python` in `pyproject.toml`.
+
+### CI without Nix
+
+The generated `.github/workflows/ci.yml` uses devenv. A job with the regular installers instead runs the same steps:
+
+```yaml
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - run: pip install uv
+      - run: uv tool install ruff ty && uv tool dir --bin >> "$GITHUB_PATH"
+      - run: UV_PYTHON_DOWNLOADS=never uv sync --locked
+      - run: . .venv/bin/activate && make ci
+```

@@ -1,8 +1,9 @@
 FROM node:26-alpine AS base
 WORKDIR /app
-# One source of truth for the pnpm version: the packageManager field in package.json
+# One source of truth for the pnpm version: devEngines.packageManager in package.json (a range;
+# pnpm then switches to the exact version recorded in pnpm-lock.yaml)
 COPY package.json ./
-RUN npm install -g "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1].split('+')[0]")"
+RUN npm install -g "pnpm@$(node -p "require('./package.json').devEngines.packageManager.version")"
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./

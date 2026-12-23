@@ -27,4 +27,16 @@ The upstream counter test is in `src/`. Add component behavior tests with Vitest
 
 ## Without devenv
 
-Install Node 26 and pnpm, then run the same Make targets or package scripts. Bootstrap needs network access to fetch the current `create-vite` release. The `create-vite` canary workflow checks that the bootstrap script still matches the upstream output.
+Collaborators and CI jobs without Nix install the tools themselves; Make then runs them from `PATH`, and `make ci` is the same entry point.
+
+- Node 26 and pnpm 12. `.nvmrc` names the Node major; `nvm use`, `fnm use` and `mise install` read it.
+- pnpm: `npm install -g pnpm@12`, or your package manager's pnpm. `package.json` pins pnpm 12.x with `devEngines.packageManager`, and `pnpm-lock.yaml` records the exact version; pnpm 11 and later switch to it automatically (`onFail: "download"`). pnpm 10 ignores the pin, so use 11 or later.
+
+In a bootstrapped project:
+
+```sh
+pnpm install --frozen-lockfile
+make ci
+```
+
+`make bootstrap` itself also works without Nix; it needs network access to fetch the current `create-vite` release. The `create-vite` canary workflow checks that the bootstrap script still matches the upstream output. Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix` and `.nvmrc`; change them together.

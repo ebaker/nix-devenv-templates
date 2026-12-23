@@ -10,7 +10,7 @@ A Rust binary crate using the toolchain from nixpkgs.
 
 ## Environment
 
-- The toolchain comes from Nix + [devenv](https://devenv.sh): run `devenv shell` (or let direnv load it). Do not install global tools or change the toolchain outside `devenv.nix`.
+- [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv". Change tool versions in `devenv.nix` and `rust-toolchain.toml` together.
 - `make` lists the targets. They call the ecosystem's own commands, so the underlying commands work without make.
 
 ## Commands
@@ -27,7 +27,7 @@ A Rust binary crate using the toolchain from nixpkgs.
 - Aliases live in `.cargo/config.toml`. Keep clippy clean; no `unwrap()` outside tests without a reason.
 - Commit `Cargo.lock` with dependency changes; this is an application crate.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
-- Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.
+- Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 
 ## Boundaries
 

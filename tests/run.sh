@@ -80,7 +80,7 @@ else
 fi
 
 case "$t" in
-  base) steps="format ci" ;;
+  base) steps="hooks format ci" ;;
   nix) steps="ci build" ;;
   compose) steps="ci" ;;
   python) steps="format ci" ;;

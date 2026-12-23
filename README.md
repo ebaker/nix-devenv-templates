@@ -39,7 +39,7 @@ make ci
 
 Use any standalone template name from the table below in place of `python`. For `typescript-vite` and `typescript-nextjs`, run `make bootstrap` before the other project commands. For `nix`, run `make init` first to create both Nix lockfiles.
 
-The first devenv shell creates `devenv.lock`; commit it with the project. Also commit language lockfiles such as `pnpm-lock.yaml`, `Cargo.lock`, and `uv.lock`. The template repository itself does not ship generated `flake.lock` or `devenv.lock` files.
+The first devenv shell creates `devenv.lock`; commit it with the project. The Nix template also creates a project `flake.lock` with `make init`; commit that too. Commit language lockfiles such as `pnpm-lock.yaml`, `Cargo.lock`, and `uv.lock`. This repository keeps its own root `flake.lock` to pin the template flake's inputs, while template directories do not ship generated `flake.lock` or `devenv.lock` files.
 
 `make` targets enter devenv automatically when it is installed. For an interactive environment, run `devenv shell`; with direnv, run `direnv allow` once per project. Replace the example code, update `AGENTS.md` with the project's purpose and conventions, and run `make ci` before sharing changes.
 

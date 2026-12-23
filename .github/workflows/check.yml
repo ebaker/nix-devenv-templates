@@ -106,10 +106,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        # Linux only: the tools are the same on macOS, and macOS runners are the scarce ones.
         # godot-dotnet runs in the native job instead, with Microsoft's .NET and Godot's own release
         template: [base, compose, python, typescript, typescript-vite, typescript-nextjs, rust]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23

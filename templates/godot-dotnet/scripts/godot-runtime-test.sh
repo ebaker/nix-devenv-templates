@@ -15,7 +15,8 @@ else
 fi
 
 set +e
-"$timeout_command" --kill-after=5s "${GODOT_TIMEOUT:-600}" sh "$script_dir/godot.sh" --headless --path . --script res://tests/runtime_smoke.gd >"$log_file" 2>&1
+# godot.sh adds no timeout of its own when GODOT_TIMEOUT is empty, so this is the only bound.
+"$timeout_command" --kill-after=5s "${GODOT_TIMEOUT:-600}" env GODOT_TIMEOUT= sh "$script_dir/godot.sh" --headless --path . --script res://tests/runtime_smoke.gd >"$log_file" 2>&1
 status=$?
 set -e
 

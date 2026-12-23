@@ -17,8 +17,8 @@ bootstrap: ## Once: scaffold with create-vite and add this template's layers
 install: ## Install dependencies with pnpm
 	$(RUN) pnpm install
 
-dev: ## Start Vite on :5173
-	$(RUN) pnpm run dev --host 0.0.0.0
+dev: ## Start Vite on localhost:5173 (ARGS="--host" to listen on all interfaces)
+	$(RUN) pnpm run dev $(ARGS)
 
 build: ## Type-check and build to dist/
 	$(RUN) pnpm run build

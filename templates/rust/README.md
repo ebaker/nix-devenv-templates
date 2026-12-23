@@ -19,7 +19,7 @@ Commit the generated `devenv.lock` and the included `Cargo.lock`. Keep `Cargo.lo
 - `make test` runs unit tests; add tests with the code in `src/`.
 - `make lint` runs Clippy with warnings treated as errors.
 - `make format` formats the crate; `make build` builds it.
-- `make ci` checks formatting, lint, tests, and build.
+- `make ci` checks formatting, lint, tests, and build. Unlike the other templates, `make lint` runs only Clippy, so formatting has its own `make format-check` target.
 
 The placeholder crate is named `my-project`; rename it in `Cargo.toml` when adapting the template. `cargo lint` is an alias configured in `.cargo/config.toml`. Update `AGENTS.md` with project-specific commands and conventions.
 

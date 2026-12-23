@@ -15,3 +15,6 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
       - run: nix profile install nixpkgs#devenv
       - run: devenv shell -- make ci
+        env:
+          # Shell entry runs `uv sync`, which would otherwise rewrite a stale uv.lock instead of failing
+          UV_LOCKED: "1"

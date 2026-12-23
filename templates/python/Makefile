@@ -5,10 +5,16 @@ RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv s
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help test lint format typecheck ci clean
+.PHONY: help lock lock-check test lint format typecheck ci clean
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+
+lock: ## Update uv.lock after editing dependencies in pyproject.toml
+	$(RUN) uv lock
+
+lock-check: ## Fail if uv.lock does not match pyproject.toml
+	$(RUN) uv lock --check
 
 test: ## Run pytest (ARGS="-k name")
 	$(RUN) pytest $(ARGS)
@@ -22,8 +28,8 @@ format: ## Fix lint issues, sort imports, format (ruff)
 typecheck: ## Type-check with ty
 	$(RUN) ty check
 
-ci: ## What CI runs: lint, typecheck, test
-	$(RUN) $(MAKE) --no-print-directory -j1 lint typecheck test
+ci: ## What CI runs: lock-check, lint, typecheck, test
+	$(RUN) $(MAKE) --no-print-directory -j1 lock-check lint typecheck test
 
 clean: ## Remove caches
 	rm -rf .pytest_cache .ruff_cache __pycache__

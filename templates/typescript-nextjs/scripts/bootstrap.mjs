@@ -110,7 +110,8 @@ try {
   tsconfig.compilerOptions = { ...tsconfig.compilerOptions, allowImportingTsExtensions: true };
   writeFileSync("tsconfig.json", `${JSON.stringify(tsconfig, null, 2)}\n`);
 
-  // AGENTS.md: Next.js keeps its own block in it and re-adds the block if it is missing, so it goes first
+  // AGENTS.md: the template ships without Next.js's agent block, so insert the current upstream one first
+  // (next dev re-adds it if missing, which would leave an uncommitted change)
   const ours = readFileSync("AGENTS.md", "utf8");
   if (existsSync(join(generated, "AGENTS.md")) && !ours.includes("BEGIN:nextjs-agent-rules")) {
     writeFileSync("AGENTS.md", `${readFileSync(join(generated, "AGENTS.md"), "utf8").trimEnd()}\n\n${ours}`);
@@ -119,11 +120,7 @@ try {
   rmSync(tmp, { force: true, recursive: true });
 }
 
-// The template's notes to you (bootstrap banner, how it was made, make it yours) are not for whoever reads the project
-const readme = readFileSync("README.md", "utf8")
-  .replace(/^> \*\*First run `make bootstrap`\*\*.*\n\n?/m, "")
-  .replace(/\n## (?:How it was made|Make it yours)\n[\s\S]*?(?=\n## |\s*$)/g, "");
-writeFileSync("README.md", `${readme.trimEnd()}\n`);
+// The project exists now, so drop the bootstrap instruction from AGENTS.md
 writeFileSync("AGENTS.md", readFileSync("AGENTS.md", "utf8").replace(/^- A fresh copy of this template is not a project yet.*\n/m, ""));
 
 console.log("3/5 Installing dependencies");

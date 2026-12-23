@@ -94,6 +94,28 @@ fi
 git add secrets.yaml
 git commit -q -m 'commit encrypted test secret'
 
+# Files in a secrets/ directory are checked by the hook and encryptable by the .sops.yaml rule.
+mkdir -p secrets
+printf 'APP_DIR_TOKEN: harmless-dir-value\n' >secrets/app.yaml
+git add secrets/app.yaml
+if git commit -q -m 'reject plaintext secrets/ file' >"$SECRETS_TEST_DIR/plaintext-dir-hook.log" 2>&1; then
+  echo "FAIL: staged plaintext secrets/app.yaml passed the Git hook" >&2
+  exit 1
+fi
+if ! grep -Fq 'secrets/app.yaml is not SOPS-encrypted' "$SECRETS_TEST_DIR/plaintext-dir-hook.log"; then
+  echo "FAIL: plaintext secrets/app.yaml commit failed for a reason other than the SOPS hook" >&2
+  cat "$SECRETS_TEST_DIR/plaintext-dir-hook.log" >&2
+  exit 1
+fi
+sops encrypt -i secrets/app.yaml
+if grep -Fq 'harmless-dir-value' secrets/app.yaml; then
+  echo "FAIL: encrypted secrets/app.yaml still contains the test plaintext" >&2
+  exit 1
+fi
+git add secrets/app.yaml
+git commit -q -m 'commit encrypted secrets/ file'
+sops exec-env secrets/app.yaml 'test "$APP_DIR_TOKEN" = "harmless-dir-value"'
+
 # The secret is present for the child process and does not escape into this shell.
 sops exec-env secrets.yaml 'test "$APP_TEST_TOKEN" = "harmless-test-value"'
 SOPS_AGE_KEY_FILE="$SECRETS_TEST_DIR/backup-key.txt" \

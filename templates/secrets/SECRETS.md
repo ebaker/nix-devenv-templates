@@ -58,7 +58,7 @@ sops encrypt -i secrets.yaml
 git add secrets.yaml
 ```
 
-Keep only fake values in `secrets.example.yaml`. `sops edit secrets.yaml` edits the encrypted file later. The configured Git hook rejects staged files matching the secret-file patterns if they lack SOPS-encrypted values. Treat the hook as a mistake detector, not as a complete security boundary.
+The hook and the `.sops.yaml` rule cover the same files: `secrets.yaml` and variants such as `secrets.prod.json`, `secrets-staging.env` or `secrets_ci.ini` (extensions `yaml`, `yml`, `json`, `env`, `ini`), and every file directly inside a `secrets/` directory. Keep only fake values in `secrets.example.yaml`, which the hook skips. `sops edit secrets.yaml` edits the encrypted file later. The configured Git hook rejects staged files matching the secret-file patterns if they lack SOPS-encrypted values. Treat the hook as a mistake detector, not as a complete security boundary.
 
 ## Run an application
 

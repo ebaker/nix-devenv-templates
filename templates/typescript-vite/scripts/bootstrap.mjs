@@ -1,5 +1,7 @@
 // Scaffolds the current official create-vite React + TypeScript starter and adds this template's layers.
-// Safe to re-run after a failure; it stops when generated files change shape.
+// Run it once with `make bootstrap`. It refuses to run again once vitest is installed (step 3), so it
+// cannot overwrite a bootstrapped project. A run that failed before that point is safe to repeat; it
+// stops when generated files change shape.
 // Env: CREATE_VITE_VERSION (default "latest") selects a create-vite release.
 import { execFileSync } from "node:child_process";
 import {
@@ -13,6 +15,17 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+// vitest is added in step 3, so its presence means a previous run got that far
+if (
+  existsSync("package.json") &&
+  JSON.parse(readFileSync("package.json", "utf8")).devDependencies?.vitest
+) {
+  console.error(
+    "package.json already lists vitest: this project is already bootstrapped.",
+  );
+  process.exit(1);
+}
 
 const fail = (message) => {
   throw new Error(message);
@@ -111,10 +124,11 @@ try {
   };
   writeFileSync("package.json", `${JSON.stringify(pkg, null, 2)}\n`);
 
-  writeFileSync(
-    "src/App.test.tsx",
+  if (!existsSync("src/App.test.tsx"))
+    writeFileSync(
+      "src/App.test.tsx",
     'import { fireEvent, render, screen } from "@testing-library/react";\nimport { expect, test } from "vitest";\nimport App from "./App";\n\ntest("increments the starter counter", () => {\n  render(<App />);\n\n  fireEvent.click(screen.getByRole("button", { name: "Count is 0" }));\n\n  expect(screen.getByRole("button", { name: "Count is 1" })).toBeTruthy();\n});\n',
-  );
+    );
 
   console.log("3/4 Installing Biome and React test dependencies");
   run("pnpm", [
@@ -160,7 +174,16 @@ try {
   rmSync(tmp, { force: true, recursive: true });
 }
 
-if (!failed)
+if (!failed) {
+  // The project exists now, so drop the bootstrap instruction from AGENTS.md
+  writeFileSync(
+    "AGENTS.md",
+    readFileSync("AGENTS.md", "utf8").replace(
+      /^- A fresh copy of this template is not a project yet.*\n/m,
+      "",
+    ),
+  );
   console.log(
     "Done. Run `make dev` to start the app. Commit the generated files and pnpm-lock.yaml.",
   );
+}

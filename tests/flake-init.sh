@@ -27,7 +27,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
     base) echo "" ;;
     nix) echo "flake.nix package/default.nix modules/nixos/default.nix modules/home-manager/default.nix tests/vm.nix" ;;
     compose) echo "compose.yaml .env.example scripts/check.sh scripts/test-runtime.sh" ;;
-    python) echo "hello.py test_hello.py pyproject.toml requirements.txt" ;;
+    python) echo "hello.py test_hello.py pyproject.toml uv.lock" ;;
     typescript) echo "package.json pnpm-lock.yaml tsconfig.json biome.json src/index.ts src/index.test.ts" ;;
     typescript-vite) echo "scripts/bootstrap.mjs biome.json" ;;
     typescript-nextjs) echo "scripts/bootstrap.mjs scripts/setup-env.mjs scripts/smoke.sh app/page.tsx app/add-note.tsx app/api/notes/route.ts lib/db.ts lib/notes.ts lib/notes.test.ts lib/notes-handlers.ts lib/notes-handlers.test.ts tests/db.test.ts migrations/1797638400000_create-notes.sql .env.example Dockerfile compose.yaml" ;;
@@ -39,7 +39,7 @@ extra() { # name -> template-specific files (a case, not an associative array: m
 for t in base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet; do
   echo "== init $t"
   d="$(init "$t")"
-  # shellcheck disable=SC2086
+  # shellcheck disable=SC2046
   expect "$d" "${common[@]}" $(extra "$t")
   [[ -s "$d/.github/workflows/ci.yml" ]] || { echo "  ci.yml is empty" >&2; fail=1; }
   rm -rf "$d"

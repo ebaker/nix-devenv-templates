@@ -20,7 +20,7 @@ This writes `devenv.playwright.nix`, `.playwright/`, and this guide. Existing pr
 }
 ```
 
-If it already has an `imports` list, add this module to it. From a fresh project, initialize Git and run `devenv update`, then commit the generated `devenv.lock`. Install the nested project dependencies once:
+If it already has an `imports` list, add this module to it. From a fresh project, initialize Git and run `devenv update`, then commit the generated `devenv.lock`. Install the nested project dependencies once. They use npm, which ships with Node, so the add-on does not depend on the host project's package manager:
 
 ```sh
 npm --prefix .playwright install

@@ -18,7 +18,7 @@ Open <http://localhost:5173>. Bootstrap installs the generated dependencies and 
 
 ## Commands and tests
 
-- `make dev` starts Vite; `make build` typechecks and creates the production build; `make preview` serves it locally.
+- `make dev` starts Vite on `localhost` only. To reach it from another device, or from a Windows browser when WSL's localhost forwarding is off, run `make dev ARGS="--host"`, which listens on all interfaces. `make build` typechecks and creates the production build; `make preview` serves it locally.
 - `make test` runs Vitest with jsdom and React Testing Library; use `make test ARGS="src/App.test.tsx"` to select a file.
 - `make lint` checks Biome; `make format` formats the project.
 - `make typecheck` checks TypeScript; `make ci` runs install, lint, typecheck, tests, and build.

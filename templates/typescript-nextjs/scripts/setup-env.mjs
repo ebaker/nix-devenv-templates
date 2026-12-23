@@ -1,5 +1,5 @@
 // Creates .env from .env.example with a random Postgres password, unless .env already exists.
-// If you delete .env later, run `make down` too: the database volume keeps the old password.
+// If you delete .env later, run `make reset` too: the database volume keeps the old password.
 import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 

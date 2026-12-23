@@ -4,6 +4,8 @@
 DEVENV    ?= devenv
 TEMPLATES := base nix compose python typescript typescript-vite typescript-nextjs rust godot-dotnet
 ADDONS    := secrets typescript-addon-playwright python-addon-playwright shell-addon
+# Add-ons layered onto a real host project together (tests/overlays.sh)
+OVERLAYS  := overlay-python-playwright overlay-playwright-both
 T         ?= python
 
 .DEFAULT_GOAL := help
@@ -22,12 +24,15 @@ check: ## Evaluate every template in a temp copy (fast, builds nothing)
 	DEVENV="$(DEVENV)" tests/typescript-addon-playwright.sh check
 	DEVENV="$(DEVENV)" tests/python-addon-playwright.sh check
 	DEVENV="$(DEVENV)" tests/shell-addon.sh check
+	@for o in $(OVERLAYS); do DEVENV="$(DEVENV)" tests/overlays.sh $${o#overlay-} check || exit 1; done
 
-lint: ## Check Nix formatting, statix, deadnix and the CI workflow
+lint: ## Check Nix formatting, statix, deadnix, ShellCheck, the CI workflows and template registration
 	nix fmt -- --ci
 	nix run nixpkgs#statix -- check .
 	nix run nixpkgs#deadnix -- --fail .
 	nix run nixpkgs#actionlint -- .github/workflows/*.yml templates/*/.github/workflows/*.yml
+	nix run nixpkgs#shellcheck -- -S warning tests/*.sh templates/*/scripts/*.sh
+	TEMPLATES="$(TEMPLATES)" ADDONS="$(ADDONS)" OVERLAYS="$(OVERLAYS)" tests/registry.sh
 
 format: ## Format the Nix files
 	nix fmt
@@ -42,4 +47,4 @@ test-plain: ## Run a template's `make ci` without devenv, with Nix-provided tool
 	tests/plain.sh $(T)
 
 test-all: ## Run every template's workflow
-	@for t in $(TEMPLATES) $(ADDONS); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done
+	@for t in $(TEMPLATES) $(ADDONS) $(OVERLAYS); do DEVENV="$(DEVENV)" tests/run.sh $$t || exit 1; done

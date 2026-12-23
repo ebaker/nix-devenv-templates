@@ -45,7 +45,7 @@ Consumers can run `nix build .#hello` or `nix run .#hello`. The default output i
 
 Add `inputs.example.nixosModules.default` to a NixOS configuration's `modules` list, then set `services.hello-nix-template.enable = true`. The service is opt-in, runs as a dynamic unprivileged user, and uses a read-only system view with no extra capabilities. Its `package` option can override the default package.
 
-Add `inputs.example.homeManagerModules.default` to a Home Manager `modules` list, then set `programs.hello-nix-template.enable = true`. Its `package` option can also be overridden.
+Add `inputs.example.homeManagerModules.default` to a Home Manager `modules` list, then set `programs.hello-nix-template.enable = true`. Its `package` option can also be overridden. `homeManagerModules` is a community naming convention, not a standard flake output, so `nix flake check` warns about it as an unknown output.
 
 ## Checks and adapting the example
 

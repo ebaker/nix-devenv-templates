@@ -3,7 +3,7 @@
 # Inside devenv (or without it), targets use tools directly from PATH.
 RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv shell --))
 PRESET ?= Windows Desktop
-OUT    ?= build/game.exe
+OUT    ?= build/Game.exe
 
 .DEFAULT_GOAL := help
 .PHONY: help build test test-runtime lint format godot-import godot-export godot-editor ci clean
@@ -33,7 +33,7 @@ format: ## Format project C# (dotnet format)
 godot-import: ## Import assets into .godot/ (fresh checkout)
 	$(RUN) sh scripts/godot-import.sh
 
-godot-export: ## Export a preset (PRESET="Windows Desktop" OUT=build/game.exe)
+godot-export: ## Export a preset (PRESET="Windows Desktop" OUT=build/Game.exe)
 	$(RUN) sh scripts/godot-export.sh "$(PRESET)" "$(OUT)"
 
 godot-editor: ## Open the Godot editor

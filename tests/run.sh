@@ -18,6 +18,9 @@ fi
 if [[ "$t" == shell-addon ]]; then
   exec "$root/tests/shell-addon.sh" test
 fi
+if [[ "$t" == overlay-* ]]; then
+  exec "$root/tests/overlays.sh" "${t#overlay-}" test
+fi
 tmp="$(mktemp -d)"
 tmp_home=""
 nextjs_project="template-test-nextjs-$$"
@@ -28,9 +31,6 @@ if [[ "$t" == godot-dotnet ]]; then
   tmp_home="$(mktemp -d)"
   mkdir -p "$tmp_home/.config" "$tmp_home/.local/share"
   devenv_prefix=(env "HOME=$tmp_home" "XDG_CONFIG_HOME=$tmp_home/.config" "XDG_DATA_HOME=$tmp_home/.local/share")
-  # Godot export rewrites packages.lock.json for the selected export RID/configuration.
-  # Preserve the scaffold's committed default development lockfile for the final cleanliness check.
-  cp "$root/templates/godot-dotnet/packages.lock.json" "$tmp_home/packages.lock.json.initial"
 fi
 commit_if_changed() {
   git add -A
@@ -41,7 +41,7 @@ commit_if_changed() {
 cleanup() {
   local status=$?
   trap - EXIT
-if [[ "$t" == typescript-nextjs && "$nextjs_started" == 1 ]]; then
+  if [[ "$t" == typescript-nextjs && "$nextjs_started" == 1 ]]; then
     DOCKER_CONTEXT="$docker_context" "${devenv[@]}" shell -- docker --context "$docker_context" compose \
       --project-directory "$tmp" \
       --file "$tmp/compose.yaml" \
@@ -61,7 +61,7 @@ trap cleanup EXIT
 cd "$tmp"
 git init -q .
 nix flake init -t "$root#$t" >/dev/null
-  commit_if_changed baseline
+commit_if_changed baseline
 
 if [[ "$t" == typescript-nextjs || "$t" == typescript-vite ]]; then
   echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
@@ -130,10 +130,9 @@ if [[ "$t" == godot-dotnet ]]; then
     echo "== export $preset"
     "${devenv_prefix[@]}" "${devenv[@]}" shell -- make godot-export PRESET="$preset" OUT="$out"
     [[ -f "$tmp/$out" ]] || { echo "missing $out" >&2; exit 1; }
+    # scripts/godot-export.sh must put the committed lockfile back after the RID-specific restore.
+    git diff --quiet -- packages.lock.json || { echo "godot-export left packages.lock.json modified" >&2; exit 1; }
   done
-  # Restore the exact scaffold lockfile; a second restore could change its graph
-  # when NuGet or SDK behavior changes.
-  cp "$tmp_home/packages.lock.json.initial" packages.lock.json
 fi
 
 if [[ "$t" == compose || "$t" == typescript-nextjs ]]; then

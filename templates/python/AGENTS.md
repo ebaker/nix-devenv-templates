@@ -6,7 +6,7 @@ Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.m
 
 <!-- One or two sentences: what it does and who it is for. -->
 
-Python 3.15 with a venv managed by devenv (uv + pip).
+Python 3.15 from Nix, with packages managed by uv (`pyproject.toml` + `uv.lock`) through devenv.
 
 ## Environment
 
@@ -19,12 +19,13 @@ Python 3.15 with a venv managed by devenv (uv + pip).
 - Lint: `make lint` (ruff check + format check)
 - Format: `make format` (ruff: fix, sort imports, format)
 - Typecheck: `make typecheck` (ty)
-- CI: `make ci` (lint, typecheck, test); clean: `make clean`
+- CI: `make ci` (lock check, lint, typecheck, test); clean: `make clean`
+- Lock: `make lock` (`uv lock`) after editing dependencies by hand
 - Run: `python hello.py`
 
 ## Conventions
 
-- Add dependencies to `requirements.txt`; the venv is rebuilt on shell entry.
+- Add dependencies with `uv add <pkg>` (`uv add --dev <pkg>` for tools), and commit `pyproject.toml` and `uv.lock` together. The venv is synced on shell entry.
 - Lint rules live in `pyproject.toml` (E, F, I, B, UP). Type-hint public functions.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works. Git hooks (devenv `git-hooks`) format and lint on commit.

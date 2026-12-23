@@ -1,21 +1,3 @@
-<!-- BEGIN:nextjs-agent-rules -->
-
-## This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
-
 # AGENTS.md
 
 Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.md` just points here, so keep one copy.
@@ -41,7 +23,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 - Lint: `make lint` (Biome with the Next.js and React rule domains: lint + format check); format: `make format` (also sorts imports)
 - Typecheck: `make typecheck` (`next typegen`, then `tsc`); build: `make build`
 - CI: `make ci` (install, lint, typecheck, test, build); clean: `make clean`
-- Stack: `make up`, `make down` (deletes the DB volume), `make logs`; `make smoke` checks a running stack's API
+- Stack: `make up`, `make down` (keeps the DB volume), `make reset` (deletes it), `make logs`; `make smoke` checks a running stack's API
 
 ## Conventions
 

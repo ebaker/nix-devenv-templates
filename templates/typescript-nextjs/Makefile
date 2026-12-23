@@ -5,7 +5,7 @@ RUN := $(if $(DEVENV_ROOT),,$(if $(shell command -v devenv 2>/dev/null),devenv s
 ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint format typecheck ci clean up down logs smoke
+.PHONY: help bootstrap setup install dev db psql build start test test-db migrate lint format typecheck ci clean up down reset logs smoke
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[1m%-12s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -64,7 +64,10 @@ clean: ## Remove build output
 up: .env ## Start the whole stack in Docker: migrations, then the app on :3000 and Postgres on :5432
 	docker compose up --build -d --wait
 
-down: ## Stop the stack and delete its database volume
+down: ## Stop the stack and keep its database volume
+	docker compose down
+
+reset: ## Stop the stack and DELETE its database volume
 	docker compose down -v
 
 logs: ## Follow the stack's logs

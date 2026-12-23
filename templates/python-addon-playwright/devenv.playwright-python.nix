@@ -23,6 +23,16 @@ in
   ]
   ++ lib.optionals pkgs.stdenv.isLinux [ pkgs.playwright-driver.browsers-chromium ];
 
+  # uv scoped to the add-on's own project and venv (.playwright-python/.venv). A Python host's devenv
+  # points UV_PROJECT_ENVIRONMENT and VIRTUAL_ENV at the host venv, and `uv sync` there would replace its packages.
+  scripts.playwright-python = {
+    description = "uv for .playwright-python, isolated from the host project's Python environment";
+    exec = ''
+      unset UV_PROJECT_ENVIRONMENT VIRTUAL_ENV
+      exec uv --project "$DEVENV_ROOT/.playwright-python" "$@"
+    '';
+  };
+
   # The Python client and browser driver must stay on the same major/minor.
   # On macOS, install Chromium into Playwright's normal user cache instead.
   env = lib.mkIf pkgs.stdenv.isLinux {

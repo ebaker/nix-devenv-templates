@@ -19,16 +19,18 @@ Import its module in the existing `devenv.nix`:
 }
 ```
 
-Merge that path into an existing `imports` list when needed. The module adds `uv` and, on Linux, Nix's Chromium bundle. It does not select or replace the project's Python version. `.playwright-python/uv.lock` pins the add-on's Python dependencies; keep it committed and use `uv sync --locked` to install them.
+Merge that path into an existing `imports` list when needed. The module adds `uv`, a `playwright-python` command, and, on Linux, Nix's Chromium bundle. It does not select or replace the project's Python version. `.playwright-python/uv.lock` pins the add-on's Python dependencies; keep it committed and use `playwright-python sync --locked` to install them.
+
+`playwright-python` is `uv --project .playwright-python` with the host's `UV_PROJECT_ENVIRONMENT` and `VIRTUAL_ENV` cleared, so the add-on always uses its own `.playwright-python/.venv`. This matters in a Python project: devenv points those variables at the project's venv, and a plain `uv sync --project .playwright-python` would replace the project's packages with the add-on's. If the project type-checks with ty, also add `[tool.ty.src] exclude = [".playwright-python"]` to its `pyproject.toml`, because the project's venv does not contain Playwright.
 
 ## Run tests and automation
 
 The example test navigates to a local data URL, so it needs no application server or external network. The one-off script uses the same Chromium installation:
 
 ```sh
-uv sync --locked --project .playwright-python
-uv run --locked --project .playwright-python pytest .playwright-python/tests
-uv run --locked --project .playwright-python python .playwright-python/automation.py
+playwright-python sync --locked
+playwright-python run --locked pytest .playwright-python/tests
+playwright-python run --locked python .playwright-python/automation.py
 ```
 
 Add tests under `.playwright-python/tests/`. The `page` fixture comes from `pytest-playwright`; project-specific server setup belongs in the consuming project.
@@ -40,8 +42,8 @@ Keep the project's existing CI workflow and `make ci` entry point. Add a focused
 ```make
 .PHONY: test-browser
 test-browser:
-	uv sync --locked --project .playwright-python
-	uv run --locked --project .playwright-python pytest .playwright-python/tests
+	playwright-python sync --locked
+	playwright-python run --locked pytest .playwright-python/tests
 ```
 
 Preserve the project's existing checks when updating `ci`. Its CI workflow should continue to call `make ci` inside devenv. On Linux, the imported module supplies the Nix Chromium bundle, so the job does not need to download a browser. If CI runs without devenv, install Chromium and its required OS libraries using the commands below. Start any application server through the existing CI or test target before running browser tests; keep this integration provider-independent instead of adding a separate workflow for the addon.
@@ -50,6 +52,6 @@ Preserve the project's existing checks when updating `ci`. Its CI workflow shoul
 
 The Python Playwright package and the Nix browser driver must have matching major/minor versions. The devenv module checks this relationship against the consuming project's pinned Nixpkgs input at evaluation, so initialization fails clearly if the package pins drift. Update the Python dependency and generated `uv.lock` together, then update the dependency pin as needed.
 
-On Linux, the module sets `PLAYWRIGHT_BROWSERS_PATH` to the Nix Chromium bundle, avoiding browser downloads and relying on Nix-provided runtime libraries. The add-on selects the `chromium` channel because the Nix bundle provides Chromium but not Playwright's separate headless-shell binary. The test harness exercises this on Linux. On macOS, Playwright uses its normal user browser cache: run `uv run --project .playwright-python playwright install chromium` once before testing. On systems without devenv, install `uv` and use the same commands; on Linux, also install Chromium with `uv run --project .playwright-python playwright install chromium` and ensure the OS libraries required by Playwright are present. Other operating systems and remote browser connections are not configured here.
+On Linux, the module sets `PLAYWRIGHT_BROWSERS_PATH` to the Nix Chromium bundle, avoiding browser downloads and relying on Nix-provided runtime libraries. The add-on selects the `chromium` channel because the Nix bundle provides Chromium but not Playwright's separate headless-shell binary. The test harness exercises this on Linux. On macOS, Playwright uses its normal user browser cache: run `playwright-python run playwright install chromium` once before testing. On systems without devenv, install `uv` and use the same commands with `uv --project .playwright-python` in place of `playwright-python`; on Linux, also install Chromium with `uv --project .playwright-python run playwright install chromium` and ensure the OS libraries required by Playwright are present. Other operating systems and remote browser connections are not configured here.
 
 Do not use a privileged browser profile for untrusted sites.

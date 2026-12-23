@@ -23,7 +23,7 @@ For Docker Desktop on WSL 2, enable WSL integration for the distro that contains
 
 `make check` validates the resolved Compose configuration, including interpolation, localhost binding, image, healthcheck, user, filesystem permissions, capabilities, and storage. It uses explicit config and environment inputs and does not need a running daemon.
 
-`make test` runs the isolated runtime smoke test when a local Docker daemon is available. It uses a unique Compose project, asks Docker to allocate a host port, checks the HTTP response and health, writes a marker to persistent storage, recreates the container, and confirms the marker remains. Cleanup is scoped to that test project. To require the daemon instead of allowing a skip, use `REQUIRE_DOCKER=1 make test-runtime`.
+`make test` runs the isolated runtime smoke test when a local Docker daemon is available. It uses a unique Compose project, asks Docker to allocate a host port, checks the HTTP response and health, writes a marker to persistent storage, recreates the container, and confirms the marker remains. Cleanup is scoped to that test project. To require the daemon instead of allowing a skip, use `REQUIRE_DOCKER=1 make test-runtime`. The test uses the Docker context named by `DOCKER_TEST_CONTEXT` (default `default`); on macOS, set it to your engine's context, for example `desktop-linux` or `colima`.
 
 ## Configure and adapt
 

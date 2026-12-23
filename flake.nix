@@ -104,8 +104,8 @@
             Add pinned Python Playwright tests and browser automation to an existing project.
 
             - Read `PLAYWRIGHT-PYTHON.md` and import `devenv.playwright-python.nix`
-            - Run `uv sync --locked --project .playwright-python`
-            - Run `uv run --locked --project .playwright-python pytest .playwright-python/tests`
+            - Run `playwright-python sync --locked`
+            - Run `playwright-python run --locked pytest .playwright-python/tests`
           '';
           description = "Python Playwright tests and browser automation add-on";
         };
@@ -135,13 +135,14 @@
         python = {
           path = ./templates/python;
           welcomeText = ''
-            Python 3.15 venv with pip, uv, ruff and pytest.
+            Python 3.15 with a uv-managed venv, ruff, ty and pytest.
 
-            - `direnv allow` (or `devenv shell`)
+            - `direnv allow` (or `devenv shell`): uv installs the packages from `uv.lock`
+            - `uv add <pkg>` adds a dependency; commit `pyproject.toml` and `uv.lock` together
             - `make` lists the targets
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
-          description = "Python 3 + venv + pip/uv + ruff";
+          description = "Python 3.15 + uv (pyproject.toml, uv.lock) + ruff + ty + pytest";
         };
         godot-dotnet = {
           path = ./templates/godot-dotnet;

@@ -50,7 +50,7 @@ The first devenv shell creates `devenv.lock`; commit it with the project. The Ni
 | `base` | Minimal devenv project with shared project files, hooks, and CI |
 | `nix` | Reusable Nix package, NixOS service module, and Home Manager module |
 | `compose` | Language-neutral Docker Compose service with private binding and persistent data |
-| `python` | Python 3.15, pytest, Ruff, and ty |
+| `python` | Python 3.15, uv, pytest, Ruff, and ty |
 | `typescript` | Node 26, pnpm, TypeScript 7, Biome, and `node --test` |
 | `typescript-vite` | React, TypeScript, Vite, and a component test |
 | `typescript-nextjs` | Next.js, Postgres, migrations, and unit and database tests |

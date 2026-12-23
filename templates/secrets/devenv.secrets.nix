@@ -26,7 +26,8 @@ in
     enable = true;
     name = "secrets files are sops-encrypted";
     entry = "${checkEncrypted}";
-    # secrets.yaml, secrets.prod.json, secrets/db.env ... but not the plaintext example
+    # secrets.yaml, secrets.prod.json, secrets/db.env ... but not the plaintext example.
+    # Keep in step with path_regex in .sops.yaml, so every file the hook checks can be encrypted.
     files = "(^|/)secrets([._-][^/]*)?\\.(ya?ml|json|env|ini)$|(^|/)secrets/[^/]+$";
     excludes = [ "(^|/)secrets\\.example\\.(ya?ml|json|env)$" ];
   };

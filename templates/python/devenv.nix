@@ -5,8 +5,10 @@
     enable = true;
     package = pkgs.python315;
     venv.enable = true;
-    venv.requirements = ./requirements.txt;
+    # uv installs pyproject.toml's dependencies (and the dev group) from uv.lock on shell entry,
+    # using this Nix Python instead of downloading one
     uv.enable = true;
+    uv.sync.enable = true;
   };
 
   packages = [

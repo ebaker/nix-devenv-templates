@@ -41,13 +41,13 @@ git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m ba
 "${devenv[@]}" update
 git add -A
 git -c user.name=test -c user.email=test@example.com commit -q --no-verify -m locked
-"${devenv[@]}" shell -- uv sync --locked --project .playwright-python
+"${devenv[@]}" shell -- playwright-python sync --locked
 if [[ "$(uname -s)" == Darwin ]]; then
   echo "Installing the pinned Chromium browser for macOS"
-  "${devenv[@]}" shell -- uv run --project .playwright-python playwright install chromium
+  "${devenv[@]}" shell -- playwright-python run playwright install chromium
 fi
-"${devenv[@]}" shell -- uv run --locked --project .playwright-python pytest .playwright-python/tests
-"${devenv[@]}" shell -- uv run --locked --project .playwright-python python .playwright-python/automation.py
+"${devenv[@]}" shell -- playwright-python run --locked pytest .playwright-python/tests
+"${devenv[@]}" shell -- playwright-python run --locked python .playwright-python/automation.py
 
 if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
   git status --short >&2

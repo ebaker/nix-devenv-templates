@@ -1,5 +1,6 @@
 inputs:
   nixpkgs:
+    # nixpkgs-unstable, not devenv-nixpkgs/rolling like the other templates: rolling does not have godot_4_8-mono yet
     url: github:NixOS/nixpkgs/nixpkgs-unstable
   git-hooks:
     url: github:cachix/git-hooks.nix

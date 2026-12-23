@@ -18,7 +18,7 @@ Open <http://localhost:3000>. `make dev` creates a local `.env` with a random de
 
 ## Run and test
 
-For development, use `make dev`. To run the full app and database in containers, use `make up`, then `make smoke` to check the notes API. `make down` removes the Compose stack **and its database volume**. Use it only when that local database can be discarded.
+For development, use `make dev`. To run the full app and database in containers, use `make up`, then `make smoke` to check the notes API. `make down` stops the Compose stack and keeps its database volume. `make reset` stops it **and deletes the database volume**; use it only when that local database can be discarded.
 
 - `make test` runs unit tests without a database; use `make test ARGS="lib/notes.test.ts"` to select a file.
 - `make test-db` starts Postgres, applies migrations, and runs database integration tests.

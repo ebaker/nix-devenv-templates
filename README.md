@@ -4,23 +4,22 @@
 
 # nix-devenv-templates
 
-Project templates for [devenv](https://devenv.sh). Built for humans. Ready for agents.
+**Built for humans. Ready for agents.**
 
 [![check](https://github.com/ebaker/nix-devenv-templates/actions/workflows/check.yml/badge.svg)](https://github.com/ebaker/nix-devenv-templates/actions/workflows/check.yml)
 
-These are the templates I use to start projects with coding agents. Without a defined setup, agents tend to structure and check each project differently, and to install tools system-wide. In these templates every tool is declared in the project's `devenv.nix`, so installs stay inside the project, and every check runs through the same `make ci`.
+Nix [devenv](https://devenv.sh) project templates that give every project the same shape: tools installed inside the project, an `AGENTS.md` that tells agents how to work in it, and one `make ci` that runs the same checks for you, your agent and CI.
 
-You can use them as they are or adapt individual parts.
+Use them as they are or take the parts you like.
 
 ## Why these templates
 
-- **One entry point.** Every project has `make ci`, which runs the same checks on your machine and in CI.
-- **Nix optional for collaborators.** Creating a project uses Nix, but after that anyone can install the usual tools for the language and run the same `make ci`. See [Without Nix](#without-nix).
 - **Ready for coding agents.** Each project ships an `AGENTS.md` (and a `CLAUDE.md` pointing to it) with its commands, conventions and test locations.
+- **One entry point.** Every project has `make ci`, which runs the same checks on your machine and in CI.
 - **Project-local tools.** Tools are declared in the project's `devenv.nix` rather than installed system-wide, so an agent can add what it needs without changing the rest of your machine.
+- **Nix optional for collaborators.** Creating a project uses Nix, but after that anyone can install the usual tools for the language and run the same `make ci`. See [Without Nix](#without-nix).
 - **Pinned and reproducible.** Tool versions are set in `devenv.nix` and the ecosystem's version file, and a check keeps them in agreement. Generated projects commit their lockfiles.
-- **Conventional Commits.** Commit messages are checked by a devenv hook as you commit and again in CI.
-- **Safe defaults.** Servers and published ports bind to localhost; deleting data is a separate, clearly named target.
+- **Sensible defaults.** Commit messages are checked on commit and in CI; servers bind to localhost; deleting data is its own clearly named target.
 - **Tested.** CI initializes every template and runs its real workflow with devenv on Linux and macOS, and runs `make ci` without Nix on Linux.
 
 ## Quick start
@@ -73,9 +72,9 @@ For a standalone browser automation project, start from `base` and add the Playw
 
 Each project's `AGENTS.md` tells an agent how to build, test and check it, and `make ci` gives it one command to verify its work. Add-on guides explain how to integrate them into a host project. A prompt that starts a project:
 
-> Create a new project in an empty directory from `github:ebaker/nix-devenv-templates#python` with `nix flake init`. Keep the generated lockfiles. Replace the example code with a CLI that [what it should do], add behavior tests for it, update `AGENTS.md` and the README with the project's purpose, and run `make ci` until it passes.
-
-For templates with `make bootstrap` or `make init`, ask the agent to run that first.
+> Create a new project in a new directory: run `git init`, then `nix flake init -t github:ebaker/nix-devenv-templates#python`. Read `AGENTS.md` and follow it, including any one-time setup step. Replace the example code with what I describe below, add behavior tests for it, update the README and `AGENTS.md` to describe the project, and run `make ci` until it passes.
+>
+> What to build: [describe the project]
 
 ## Prerequisites
 
@@ -115,7 +114,7 @@ This covers every template except `nix`, which packages software with Nix and ne
 | Platform | Tested in CI |
 |---|---|
 | Linux x86_64 | All templates and add-ons, including the Docker-backed tests; templates also without Nix |
-| macOS on Apple Silicon | Every template except `compose`, with devenv, and the shell add-on; no Docker-backed or without-Nix tests, and the secrets and Playwright add-ons are not run |
+| macOS on Apple Silicon | All templates except `compose`, and the shell add-on, with devenv. Not run: Docker-backed tests, the without-Nix tests, and the secrets and Playwright add-ons |
 | Linux aarch64 | Declared in the templates, not run in CI |
 | WSL 2 | Works as Linux, not run in CI |
 

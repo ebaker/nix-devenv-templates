@@ -1,4 +1,4 @@
-# Playwright add-on
+# TypeScript Playwright add-on
 
 This add-on puts a pinned Playwright Test project in `.typescript-playwright/` so it can be added to an existing app without replacing its root package manifest, lockfile, Makefile, or devenv configuration. It also includes a direct `playwright` automation example. To start a pure browser automation repository, initialize `base` and apply this add-on there.
 
@@ -51,10 +51,12 @@ Keep the project's existing CI workflow and `make ci` entry point. Add a focused
 ```make
 .PHONY: test-browser
 test-browser:
-	npm --prefix .typescript-playwright ci --no-audit --no-fund
-	npm --prefix .typescript-playwright run typecheck
-	npm --prefix .typescript-playwright test
+	$(RUN) npm --prefix .typescript-playwright ci --no-audit --no-fund
+	$(RUN) npm --prefix .typescript-playwright run typecheck
+	$(RUN) npm --prefix .typescript-playwright test
 ```
+
+`$(RUN)` is the devenv wrapper the template Makefiles define, so the target also works outside the devenv shell.
 
 Preserve the project's existing CI checks when updating its `ci` target. Keep the workflow calling `make ci` inside the project's devenv environment. On Linux, the imported module supplies the matching Nix Chromium bundle, so CI does not need a separate browser download. If tests need the application server, start it through the existing CI or test target, or configure Playwright `webServer`; do not create a second provider-specific workflow for this add-on.
 

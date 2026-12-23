@@ -39,7 +39,7 @@ make down
 
 `make down` and `make clean` stop containers while preserving named volumes. Set `HTTP_PORT` in `.env` to change the host port.
 
-## Commands and tests
+## Commands
 
 - `make up`, `make down`, `make restart`, `make status` and `make logs` manage the service; `make pull` pulls the pinned image.
 - `make check` validates the resolved Compose configuration, including interpolation, localhost binding, image, healthcheck, user, filesystem permissions, capabilities and storage. It uses explicit config and environment inputs and does not need a running daemon. `make ci` runs it.

@@ -69,6 +69,14 @@ pnpm install --frozen-lockfile
 make ci
 ```
 
-Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix` and `.nvmrc`; change them together.
+Git hooks come from devenv, so without it there are none: run `make ci` before pushing. The Node version is set in `devenv.nix` (`languages.javascript.package`) and `.nvmrc`; change them together.
 
 Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`cargo install convco`, Homebrew's `convco`, or a release binary). Without devenv there is no commit-msg hook, so CI's check is what enforces commit messages.
+
+### CI without Nix
+
+The generated `.github/workflows/ci.yml` uses devenv. A job without Nix runs the same steps with the regular installers:
+
+1. `actions/setup-node` with `node-version-file: .nvmrc`.
+2. `npm install -g pnpm`, then `pnpm install --frozen-lockfile`.
+3. `make ci`.

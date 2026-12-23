@@ -46,9 +46,11 @@ Keep the project's existing CI workflow and `make ci` entry point. Add a focused
 ```make
 .PHONY: test-browser
 test-browser:
-	python-playwright sync --locked
-	python-playwright run --locked pytest .python-playwright/tests
+	$(RUN) python-playwright sync --locked
+	$(RUN) python-playwright run --locked pytest .python-playwright/tests
 ```
+
+`$(RUN)` is the devenv wrapper the template Makefiles define, so the target also works outside the devenv shell.
 
 Preserve the project's existing checks when updating `ci`. Its CI workflow should continue to call `make ci` inside devenv. On Linux, the imported module supplies the Nix Chromium bundle, so the job does not need to download a browser. Start any application server through the existing CI or test target before running browser tests; keep this integration provider-independent instead of adding a separate workflow for the add-on.
 

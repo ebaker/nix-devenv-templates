@@ -38,13 +38,13 @@ Add a thin target to the host's existing Makefile and include it in its current 
 ```make
 .PHONY: shell-check
 shell-check: ## Check shell scripts
-	shellcheck -s sh scripts/*.sh
-	shfmt -d -i 2 -ci scripts/*.sh
+	$(RUN) shellcheck -s sh scripts/*.sh
+	$(RUN) shfmt -d -i 2 -ci scripts/*.sh
 
 ci: shell-check
 ```
 
-Adapt the paths and dialect to the project's scripts. Keep the Makefile as a command wrapper; the tools are supplied by the imported devenv module.
+Adapt the paths and dialect to the project's scripts. Keep the Makefile as a command wrapper; the tools are supplied by the imported devenv module. `$(RUN)` is the devenv wrapper the template Makefiles define, so the target also works outside the devenv shell.
 
 ## Without devenv
 

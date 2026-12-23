@@ -83,7 +83,7 @@ Optional: [convco](https://github.com/convco/convco) for `make commit-check` (`c
 
 The Godot version appears in `devenv.nix` (the `godot_*-mono` package), `project.godot` (`config/features`) and `Game.csproj` (`Godot.NET.Sdk`); the 2dog versions are in `Directory.Build.props`; the .NET SDK is in `devenv.nix` and `global.json`. Change each set together, and update both NuGet lockfiles when package references change.
 
-## Known issues
+## Notes
 
 - Exporting restores `packages.lock.json` for the export's runtime identifier. `make godot-export` puts the committed lockfile back afterwards; if you export from the editor instead, run `git checkout packages.lock.json` before committing.
 - Godot may report an error or crash during shutdown under software rendering, which the development shell selects on WSL. The import, export and runtime wrappers check the expected artifact or success marker and reject Godot `ERROR:` output instead of relying only on the exit code.

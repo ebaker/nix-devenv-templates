@@ -15,6 +15,7 @@ Instructions for AI coding agents working on this repo (the templates themselves
 - `make init-test`: `nix flake init` each template and check the files. It only sees git-tracked files, so `git add` new files first.
 - `make hooks`: install this repo's commit-msg hook (convco). `make commit-check`: check commit messages, by default `origin/main..HEAD` (`RANGE=<rev-range>`); the `lint` job in `check.yml` runs it on pushed commits.
 - Without devenv installed: `DEVENV="nix run nixpkgs#devenv --" make check`
+- `.github/render-banner.sh`: re-render the README banner `.github/readme-banner.png` from `.github/readme-banner.html` (needs network for Chromium and the fonts). `.github/social-preview.png` is not read from the repository: upload it in the repository's Settings → Social preview after changing it.
 
 ## Conventions
 

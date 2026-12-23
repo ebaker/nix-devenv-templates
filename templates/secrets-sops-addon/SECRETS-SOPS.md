@@ -25,7 +25,7 @@ Import the helper from the existing `devenv.nix`:
 }
 ```
 
-If the file already has an `imports` list, add `./devenv.secrets-sops.nix` to it. Merge the ignore entries from `secrets-sops.gitignore` into the existing `.gitignore`, then remove the snippet file. Run `devenv update` and commit the resulting lockfile update along with the add-on.
+If the file already has an `imports` list, add `./devenv.secrets-sops.nix` to it. Merge the ignore entries from `secrets-sops.gitignore` into the existing `.gitignore`, then remove the snippet file. Commit the add-on files with the project.
 
 ## Create and encrypt secrets
 

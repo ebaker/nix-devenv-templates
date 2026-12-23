@@ -20,7 +20,7 @@ tmp_home=""
 nextjs_project="template-test-nextjs-$$"
 nextjs_started=0
 docker_context="${DOCKER_TEST_CONTEXT:-default}"
-devenv_prefix=()
+devenv_prefix=(env)
 if [[ "$t" == godot-dotnet ]]; then
   tmp_home="$(mktemp -d)"
   mkdir -p "$tmp_home/.config" "$tmp_home/.local/share"

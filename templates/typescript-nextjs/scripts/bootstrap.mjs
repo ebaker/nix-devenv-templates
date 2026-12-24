@@ -157,10 +157,4 @@ try {
 
 console.log(`
 Done (next@${read("pnpm", ["pkg", "get", "dependencies.next"]).replaceAll('"', "")}). Next: make dev (or make up for the whole stack in Docker).
-
-Before you submit or share it:
-  - commit everything, including pnpm-lock.yaml
-  - remove what a reviewer does not need: scripts/bootstrap.mjs, devenv.nix, devenv.yaml, devenv.lock, .envrc, and AGENTS.md / CLAUDE.md
-    (delete AGENTS.md last: next dev re-creates Next.js's block in it)
-  - edit README.md and the page title in app/layout.tsx; replace the notes example with your own
-  - make sure \`docker compose up --build\` works from a clean clone`);
+Commit everything, including pnpm-lock.yaml, then replace the notes example with your own.`);

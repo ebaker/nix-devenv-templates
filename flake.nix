@@ -25,17 +25,20 @@
 
             - `nix flake init -t github:ebaker/nix-devenv-templates#base`
             - `nix flake init -t github:ebaker/nix-devenv-templates#nix`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#secrets-sops-addon`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-playwright-addon`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#python-playwright-addon`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#shell-addon`
-            - `nix flake init -t github:ebaker/nix-devenv-templates#docker-compose-addon`
             - `nix flake init -t github:ebaker/nix-devenv-templates#python`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-vite`
             - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-nextjs`
             - `nix flake init -t github:ebaker/nix-devenv-templates#rust`
             - `nix flake init -t github:ebaker/nix-devenv-templates#godot-dotnet`
+
+            Add-ons, from an existing project's root:
+
+            - `nix flake init -t github:ebaker/nix-devenv-templates#secrets-sops-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#typescript-playwright-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#python-playwright-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#shell-addon`
+            - `nix flake init -t github:ebaker/nix-devenv-templates#docker-compose-addon`
 
             You can delete the empty `.gitkeep` that this wrote.
           '';
@@ -184,9 +187,8 @@
           welcomeText = ''
             Rust toolchain from nixpkgs.
 
-            - `make test` runs the hello-world test
             - `direnv allow` (or `devenv shell`)
-            - `make` lists the targets
+            - `make` lists the targets; `make ci` runs the format check, Clippy, tests and build
             - commit `devenv.lock` once it appears, so versions stay pinned
           '';
           description = "Rust stable toolchain via devenv";

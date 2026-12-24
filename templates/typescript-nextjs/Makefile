@@ -43,7 +43,7 @@ test: ## Run unit tests (ARGS="path/to/test")
 test-db: .env ## Integration tests against Postgres in Docker (starts the database if needed)
 	$(RUN) sh -c 'pnpm run db:up && pnpm run migrate && pnpm run test:db'
 
-migrate: .env ## Apply the SQL migrations in migrations/ (needs Postgres: make up)
+migrate: .env ## Apply the SQL migrations in migrations/ (needs Postgres: make db)
 	$(RUN) pnpm run migrate
 
 lint: ## Lint and check formatting (biome)

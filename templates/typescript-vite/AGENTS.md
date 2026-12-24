@@ -1,8 +1,10 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.md` just points here.
+Instructions for AI coding agents (Claude Code, opencode, Codex, ...). `CLAUDE.md` just points here, so keep one copy.
 
 ## What this project is
+
+<!-- One or two sentences: what it does and who it is for. -->
 
 A React + TypeScript app served and built with Vite. Its generated starter counter is tested with Vitest and React Testing Library.
 
@@ -26,10 +28,11 @@ A React + TypeScript app served and built with Vite. Its generated starter count
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
 - Keep React components in `src/`; test their behavior with Vitest and React Testing Library.
 - Scripts live in `package.json`; `biome.json` configures lint, format and sorted imports.
+- Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 
 ## Boundaries
 
-- Never commit secrets. Keep keys in `.env` (gitignored).
+- Never commit secrets. Keep keys in `.env` (gitignored). Do not read or print `.env`.
 - Ask before: deleting files you did not create, rewriting git history, pushing, or adding dependencies.
 - Report failures with the real output. Do not claim success for steps you skipped.

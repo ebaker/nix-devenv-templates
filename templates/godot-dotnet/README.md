@@ -85,7 +85,7 @@ The Godot version appears in `devenv.nix` (the `godot_*-mono` package), `project
 
 ## Notes
 
-- Exporting restores `packages.lock.json` for the export's runtime identifier. `make godot-export` puts the committed lockfile back afterwards; if you export from the editor instead, run `git checkout packages.lock.json` before committing.
+- Exporting rewrites `packages.lock.json` for the export's runtime identifier. `make godot-export` puts the committed lockfile back afterwards; if you export from the editor instead, run `git checkout packages.lock.json` before committing.
 - Godot may report an error or crash during shutdown under software rendering, which the development shell selects on WSL. The import, export and runtime wrappers check the expected artifact or success marker and reject Godot `ERROR:` output instead of relying only on the exit code.
 - On WSL with Docker Desktop mounts, the wrappers use Bubblewrap to limit the mount namespace visible to Godot-related processes, and expose `/run/opengl-driver` read-only when present. On other systems they run commands directly.
 - Godot can crash on exit after an import that follows a fresh build, seen on macOS and with the same error on GitHub's Linux runners ([godotengine/godot#126531](https://github.com/godotengine/godot/pull/126531)). `make godot-import` ignores that one shutdown error, and only once every imported file listed in the `.import` files is present; the runtime smoke test then loads the imported project icon.

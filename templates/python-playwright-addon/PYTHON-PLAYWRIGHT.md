@@ -25,6 +25,8 @@ Merge that path into an existing `imports` list when needed. The module adds `uv
 
 `python-playwright` is `uv --project .python-playwright` with the host's `UV_PROJECT_ENVIRONMENT` and `VIRTUAL_ENV` cleared, so the add-on always uses its own `.python-playwright/.venv`. This matters in a Python project: devenv points those variables at the project's venv, and a plain `uv sync --project .python-playwright` would replace the project's packages with the add-on's. If the project type-checks with ty, also add `[tool.ty.src] exclude = [".python-playwright"]` to its `pyproject.toml`, because the project's venv does not contain Playwright.
 
+Tell coding agents about the add-on: the host project's `AGENTS.md` does not mention it. Add a line such as: "Browser tests: see `PYTHON-PLAYWRIGHT.md`; tests live in `.python-playwright/tests/` and run with `make test-browser`; use `python-playwright`, never a plain `uv sync`, for the add-on's dependencies."
+
 ## Run tests and automation
 
 The example test sets the page content directly, so it needs no application server or external network. The one-off script uses the same Chromium installation:
@@ -45,7 +47,7 @@ Keep the project's existing CI workflow and `make ci` entry point. Add a focused
 
 ```make
 .PHONY: test-browser
-test-browser:
+test-browser: ## Run the Playwright tests
 	$(RUN) python-playwright sync --locked
 	$(RUN) python-playwright run --locked pytest .python-playwright/tests
 ```

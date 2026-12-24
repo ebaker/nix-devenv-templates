@@ -10,7 +10,7 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 
 ## Environment
 
-- A fresh copy of this template is not a project yet: run `make bootstrap` once (it scaffolds with create-next-app). After that, ignore this note.
+- A fresh copy of this template is not a project yet: run `make bootstrap` once (it scaffolds with current `create-next-app` and installs dependencies).
 - [devenv](https://devenv.sh) provides the toolchain (recommended): run `devenv shell` or let direnv load it. Without Nix, install the tools listed in README "Without devenv"; `docker compose up --build` alone runs the app on http://localhost:3000 with Postgres. Docker itself is not provided by Nix. Change tool versions in `devenv.nix` and `.nvmrc` together (pnpm: `devEngines.packageManager` in `package.json`; Node also in the `Dockerfile`).
 - Install what the project needs inside the project, never system- or user-wide: add command-line tools to `packages` in `devenv.nix` and libraries to the project's dependency file, not with `brew install`, `apt`, `npm install -g`, `pip install --user` or `cargo install`.
 - `make` lists the targets. They call `pnpm run` scripts from `package.json` or `docker compose`, which work without make.
@@ -28,13 +28,13 @@ A Next.js (App Router) app with a Postgres database: a notes API (`/api/notes`) 
 ## Conventions
 
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`, ...). devenv's commit-msg hook checks each one; `make commit-check` checks a range, and CI runs it on pushed commits.
-- Route handlers live in `app/api/`, database code in `lib/db.ts`, pure logic in `lib/` with a `.test.ts` beside it (tests import with the `.ts` extension and need no database).
-- Database code is in `lib/db.ts`; the schema lives only in `migrations/`. The Postgres image is pinned in `compose.yaml` and its volume mounts `/var/lib/postgresql`; major-version upgrades need a backup and the documented migration process, not just an image-tag change. Tests that need the database go in `tests/` (`*.test.ts`), unit tests beside the code in `lib/`.
+- Route handlers live in `app/api/`, database code in `lib/db.ts`, pure logic in `lib/` with a `.test.ts` beside it (tests import with the `.ts` extension and need no database). Tests that need the database go in `tests/` (`*.test.ts`).
+- The schema lives only in `migrations/`. The Postgres image is pinned in `compose.yaml` and its volume mounts `/var/lib/postgresql`; major-version upgrades need a backup and the documented migration process, not just an image-tag change.
 - Match the surrounding code: naming, comment density, idiom. Prefer small, reviewable changes.
 - Run `make ci` before saying something works; for API or database changes also run `make test-db` and `make up && make smoke`. Git hooks come from devenv `git-hooks` and format and lint on commit; without devenv there are none, so run `make ci` before pushing.
 
 ## Boundaries
 
-- Never commit secrets. Keep keys in `.env` (gitignored). The compose file's Postgres password is a development default; set `POSTGRES_PASSWORD` when deploying.
+- Never commit secrets. Keep keys in `.env` (gitignored). Do not read or print `.env`. The compose file's Postgres password is a development default; set `POSTGRES_PASSWORD` when deploying.
 - Ask before: deleting files you did not create, rewriting git history, pushing, or adding dependencies.
 - Report failures with the real output. Do not claim success for steps you skipped.

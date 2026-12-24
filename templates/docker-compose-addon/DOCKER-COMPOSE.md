@@ -29,7 +29,9 @@ This writes `compose.yaml`, `compose.override.yaml`, `compose.production.yaml`, 
 d="$(mktemp -d)" && (cd "$d" && nix flake init -t github:ebaker/nix-devenv-templates#docker-compose-addon) && echo "$d"
 ```
 
-`.env` holds local values and must not be committed. Projects from these templates already ignore it; otherwise add `.env` and `!.env.example` to `.gitignore`.
+`.env` holds local values and must not be committed. Projects from these templates already ignore it; otherwise add `.env`, `.env.*` and `!.env.example` to `.gitignore`.
+
+Tell coding agents about the add-on: the host project's `AGENTS.md` does not mention it. Add a line such as: "Docker Compose: see `DOCKER-COMPOSE.md`; check with `make compose-check`; credentials go in Compose secrets, not `.env` or the Compose files."
 
 ## The Compose files
 
@@ -123,4 +125,3 @@ Nothing here needs devenv or Nix: install the [requirements](#requirements) and 
 
 - `docker compose down` keeps named volumes; `down --volumes` deletes them. Back up volumes that hold real data before upgrading images or the database inside them.
 - Podman Compose is not tested.
-- The project's `AGENTS.md` does not mention this add-on. Add a line for coding agents, for example: "Docker Compose: see `DOCKER-COMPOSE.md`; check with `make compose-check`; credentials go in Compose secrets, not `.env` or the Compose files."

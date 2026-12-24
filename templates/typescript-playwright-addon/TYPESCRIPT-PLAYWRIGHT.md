@@ -34,6 +34,8 @@ Commit the generated `.typescript-playwright/package-lock.json` for reproducible
 
 On macOS, run `npm --prefix .typescript-playwright exec -- playwright install chromium` once before the first test; the browser is cached in your user directory.
 
+Tell coding agents about the add-on: the host project's `AGENTS.md` does not mention it. Add a line such as: "Browser tests: see `TYPESCRIPT-PLAYWRIGHT.md`; specs live in `.typescript-playwright/tests/` and run with `make test-browser`."
+
 ## Test an application
 
 The included test checks a local in-memory page, so it works without network access or a running application. Add specs under `.typescript-playwright/tests/`. For an app that needs a server, configure Playwright's `webServer` in `.typescript-playwright/playwright.config.ts`, or use a configured base URL and start the app separately. Keep app-specific setup in the consuming project.
@@ -50,7 +52,7 @@ Keep the project's existing CI workflow and `make ci` entry point. Add a focused
 
 ```make
 .PHONY: test-browser
-test-browser:
+test-browser: ## Type-check and run the Playwright tests
 	$(RUN) npm --prefix .typescript-playwright ci --no-audit --no-fund
 	$(RUN) npm --prefix .typescript-playwright run typecheck
 	$(RUN) npm --prefix .typescript-playwright test

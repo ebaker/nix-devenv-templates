@@ -8,7 +8,7 @@
     pnpm.install.enable = true;
   };
 
-  # Loads .env (DATABASE_URL, POSTGRES_PASSWORD) into the shell; `cp .env.example .env` to create it
+  # Loads .env (DATABASE_URL, POSTGRES_PASSWORD) into the shell; `make setup` creates it (random password)
   dotenv.enable = true;
 
   packages = [ pkgs.gnumake ];

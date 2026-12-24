@@ -24,7 +24,13 @@ Use them as they are or take the parts you like.
 
 ## Quick start
 
-With Nix and devenv installed (see [Prerequisites](#prerequisites)):
+With Nix and devenv installed (see [Prerequisites](#prerequisites)), give a coding agent this prompt:
+
+> Create a new project in a new directory: run `git init`, then `nix flake init -t github:ebaker/nix-devenv-templates#python`. Read `AGENTS.md` and follow it, including any one-time setup step. Replace the example code with what I describe below, add behavior tests for it, update the README and `AGENTS.md` to describe the project, and run `make ci` until it passes.
+>
+> What to build: [describe the project]
+
+Or run the commands:
 
 ```sh
 mkdir my-project && cd my-project
@@ -70,11 +76,7 @@ For a standalone browser automation project, start from `base` and add the Playw
 
 ## Using with coding agents
 
-Each project's `AGENTS.md` tells an agent how to build, test and check it, and `make ci` gives it one command to verify its work. Add-on guides explain how to integrate them into a host project. A prompt that starts a project:
-
-> Create a new project in a new directory: run `git init`, then `nix flake init -t github:ebaker/nix-devenv-templates#python`. Read `AGENTS.md` and follow it, including any one-time setup step. Replace the example code with what I describe below, add behavior tests for it, update the README and `AGENTS.md` to describe the project, and run `make ci` until it passes.
->
-> What to build: [describe the project]
+Each project's `AGENTS.md` tells an agent how to build, test and check it, and `make ci` gives it one command to verify its work. Add-on guides explain how to integrate them into a host project.
 
 ## Prerequisites
 

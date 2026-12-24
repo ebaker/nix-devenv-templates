@@ -22,6 +22,8 @@ imports = [ ./devenv.shell.nix ];
 
 If `devenv.nix` already has an `imports` list, add the path to that list. Keep the existing module body and project configuration. Enter the devenv shell with `direnv allow` or `devenv shell`.
 
+Tell coding agents about the add-on: the host project's `AGENTS.md` does not mention it. Add a line such as: "Shell scripts: see `SHELL.md`; write POSIX sh unless Bash is needed, and check scripts with `make shell-check`."
+
 ## Checks and formatting
 
 Choose the script paths intentionally. `shfmt -d` checks formatting without changing files; `shfmt -w` formats them. ShellCheck's `-s` option makes the shell dialect explicit. Prefer POSIX sh, as these examples do:

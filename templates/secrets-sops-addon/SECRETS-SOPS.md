@@ -27,6 +27,8 @@ Import the helper from the existing `devenv.nix`:
 
 If the file already has an `imports` list, add `./devenv.secrets-sops.nix` to it. Merge the ignore entries from `secrets-sops.gitignore` into the existing `.gitignore`, then remove the snippet file. Commit the add-on files with the project.
 
+Tell coding agents about the add-on: the host project's `AGENTS.md` does not mention it. Add a line such as: "Secrets: see `SECRETS-SOPS.md`. `secrets.yaml` is SOPS-encrypted; never decrypt it to a file or print its values, and pass secrets to one command with `sops exec-env`."
+
 ## Create and encrypt secrets
 
 Create an age identity for each authorized machine. Keep each private identity outside the repository; only its public recipient belongs in `.sops.yaml`. SOPS uses different default identity directories on Linux/WSL and macOS, so either use the platform path below or set `SOPS_AGE_KEY_FILE` explicitly.

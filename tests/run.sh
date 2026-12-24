@@ -69,6 +69,10 @@ commit_if_changed "chore: initialize project from template"
 if [[ "$t" == typescript-nextjs || "$t" == typescript-vite ]]; then
   echo "== make bootstrap (scaffolds with the current framework CLI; needs network)"
   "${devenv[@]}" shell -- make bootstrap
+  if grep -q "not a project yet" AGENTS.md; then
+    echo "make bootstrap left the 'not a project yet' note in AGENTS.md" >&2
+    exit 1
+  fi
   commit_if_changed "chore: bootstrap the app"
 fi
 

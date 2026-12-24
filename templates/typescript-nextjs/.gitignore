@@ -51,4 +51,5 @@ devenv.local.yaml
 .pre-commit-config.yaml
 result
 .env
+.env.*
 !.env.example
